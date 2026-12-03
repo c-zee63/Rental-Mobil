@@ -49,8 +49,8 @@ export default function HelpGuide() {
 
           <Bab judul="4. +Sewa: membuat pesanan">
             <Langkah>
-              <li>Ketik NIK atau No WA pelanggan lalu tekan kaca pembesar. Pelanggan lama terisi otomatis.</li>
-              <li>Cara cepat: ketuk ikon <b>scan</b> (hitam) di samping tombol cari, arahkan kamera ke KTP mendatar dan tahan diam. NIK terbaca otomatis: bila sudah terdaftar, pelanggan langsung terpilih; bila belum, form pelanggan baru terbuka dengan NIK terisi. Lalu isi nama dan No WA sendiri. Foto KTP hasil scan ikut terlampir. Foto <b>KTP atau SIM A</b> cukup salah satu (kolom keduanya tetap ada). Alternatif: ikon WhatsApp hijau untuk pilih kontak pemesan lalu foto KTP.</li>
+              <li>Ketik nama, NIK, atau No. HP pelanggan di kolom cari, lalu ketuk hasilnya. Pencarian juga membaca nama kontak HP dan nama WhatsApp yang Anda isi di data pelanggan.</li>
+              <li>Pelanggan belum ada? Ketuk tombol <b>+</b> di samping kolom cari, isi datanya, lalu simpan. Pelanggan baru langsung terpilih. Foto KTP dan SIM A diunggah di form pelanggan.</li>
               <li>Pilih unit, layanan (lepas kunci atau dengan sopir), durasi, dan waktu mulai.</li>
               <li>Isi DP dan deposit. Total dan sisa tagihan dihitung otomatis.</li>
               <li>Tekan <b>Simpan pesanan</b>.</li>
@@ -90,7 +90,7 @@ export default function HelpGuide() {
           </Bab>
 
           <Bab judul="10. Pelanggan, pesanan, dan blacklist">
-            <p><b>Pelanggan</b>: cari, lihat foto KTP/SIM dan jumlah sewa, ubah nama/WA, atau tandai <b>Blacklist</b> dengan alasan. <b>Pesanan</b>: daftar semua pesanan dengan filter “Belum lunas”, bisa dicari berdasarkan nama, plat, atau kode. Pesanan berstatus Booked bisa diubah atau dibatalkan: tekan <b>Batalkan pesanan</b> di kartu pesanan (daftar Pesanan), di halaman detail, atau di menu Jadwal (ketuk kotak booking di timeline). Saat batal dan sudah ada DP, Anda memilih DP hangus (jadi pendapatan) atau dikembalikan. Jadwal unit otomatis kosong lagi.</p>
+            <p><b>Pelanggan</b>: tambah pelanggan baru dengan tombol <b>+ Pelanggan</b> (NIK, nama, nama kontak HP, nama WhatsApp, No. HP, alamat, kontak darurat, No. SIM, foto KTP/SIM, catatan), cari berdasarkan nama/NIK/No. HP, ubah data, atau tandai <b>Blacklist</b> dengan alasan. <b>Pesanan</b>: daftar semua pesanan dengan filter “Belum lunas”, bisa dicari berdasarkan nama, plat, atau kode. Pesanan berstatus Booked bisa diubah atau dibatalkan: tekan <b>Batalkan pesanan</b> di kartu pesanan (daftar Pesanan), di halaman detail, atau di menu Jadwal (ketuk kotak booking di timeline). Saat batal dan sudah ada DP, Anda memilih DP hangus (jadi pendapatan) atau dikembalikan. Jadwal unit otomatis kosong lagi.</p>
           </Bab>
 
           <Bab judul="11. Peta GPS dan peringatan kecepatan">

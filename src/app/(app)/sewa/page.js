@@ -2,21 +2,17 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { collection, doc, getDoc, getDocs, query, setDoc, Timestamp, where } from 'firebase/firestore';
-import { Search, CheckCircle2 } from 'lucide-react';
+import { collection, doc, limit, onSnapshot, query, setDoc, Timestamp } from 'firebase/firestore';
+import { Search, CheckCircle2, Plus } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { useFleet } from '@/lib/useFleet';
-import { toDataUrl, saveImage, loadImage, writeSafe } from '@/lib/images';
+import { writeSafe } from '@/lib/images';
 import { cekBentrok, kodeBooking } from '@/lib/booking';
 import { DURASI, hitungTarif, DENDA_PER_JAM, GRACE_MENIT } from '@/lib/pricing';
 import KirimInvoice from '@/components/KirimInvoice';
 import { normPhone, rupiah, toLocalInput, tglJam } from '@/lib/format';
-import PhotoField from '@/components/PhotoField';
-import ScanKtpSheet from '@/components/ScanKtpSheet';
-import WhatsAppIcon from '@/components/WhatsAppIcon';
+import CustomerSheet from '@/components/CustomerSheet';
 import { Alert, Chips, Field, Section, btnGhost, btnPrimary, inputCls } from '@/components/ui';
-
-const KOSONG = { nik: '', full_name: '', phone_whatsapp: '', ktp_url: '', sim_url: '', is_blacklisted: false, blacklist_reason: '' };
 
 function defaultStart(param) {
   const d = param ? new Date(`${param}T09:00`) : new Date();
@@ -29,15 +25,10 @@ function Form() {
   const { vehicles } = useFleet();
 
   const [cari, setCari] = useState('');
-  const [found, setFound] = useState(null); // 'found' | 'new'
-  const [cust, setCust] = useState(KOSONG);
-  const [ktp, setKtp] = useState(null);
-  const [sim, setSim] = useState(null);
-  const [ktpPrev, setKtpPrev] = useState('');
-  const [simPrev, setSimPrev] = useState('');
+  const [customers, setCustomers] = useState([]);
+  const [cust, setCust] = useState(null); // pelanggan terpilih: { id, ...data }
+  const [sheet, setSheet] = useState({ open: false, customer: null });
   const [ignoreBL, setIgnoreBL] = useState(false);
-  const [scanOpen, setScanOpen] = useState(false);
-  const [scanMsg, setScanMsg] = useState(null);
 
   const [vehicleId, setVehicleId] = useState(sp.get('vehicle') || '');
   const [layanan, setLayanan] = useState('lepas_kunci');
@@ -71,66 +62,32 @@ function Form() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vehicleId, start, calc.hours]);
 
-  async function cariPelanggan() {
-    const q = cari.replace(/\D/g, '');
-    if (!q) return;
-    let snap = null;
-    if (q.length >= 15) {
-      const d = await getDoc(doc(db, 'customers', q));
-      if (d.exists()) snap = d;
-    }
-    if (!snap) {
-      const res = await getDocs(query(collection(db, 'customers'), where('phone_whatsapp', '==', normPhone(q))));
-      if (!res.empty) snap = res.docs[0];
-    }
-    setIgnoreBL(false); setKtp(null); setSim(null); setKtpPrev(''); setSimPrev(''); setScanMsg(null);
-    if (snap) {
-      const d = snap.data();
-      setCust({ ...KOSONG, ...d, nik: snap.id }); setFound('found');
-      loadImage(d.ktp_url).then(setKtpPrev); loadImage(d.sim_url).then(setSimPrev);
-    }
-    else { setCust({ ...KOSONG, nik: q.length >= 15 ? q : '', phone_whatsapp: q.length < 15 ? q : '' }); setFound('new'); }
-  }
+  useEffect(() => onSnapshot(query(collection(db, 'customers'), limit(500)),
+    (sn) => setCustomers(sn.docs.map((d) => ({ id: d.id, ...d.data() }))), console.error), []);
 
-  // Hasil dari pop-up WhatsApp + scan KTP: isi NIK, nama, dan nomor WA tanpa mengetik satu per satu
-  async function terapkanScan({ phone, nik, nama, file, gagal }) {
-    setIgnoreBL(false); setSim(null); setSimPrev(''); setKtpPrev('');
-    setKtp(file);
-    let snap = null;
-    try {
-      if (nik.length === 16) {
-        const d = await getDoc(doc(db, 'customers', nik));
-        if (d.exists()) snap = d;
-      } else if (phone) {
-        const res = await getDocs(query(collection(db, 'customers'), where('phone_whatsapp', '==', normPhone(phone))));
-        if (!res.empty) snap = res.docs[0];
-      }
-    } catch { /* offline: lanjut sebagai pelanggan baru */ }
+  // Cari berdasarkan nama lengkap, nama kontak HP, nama WhatsApp, NIK, atau No. HP
+  const hasil = useMemo(() => {
+    const t = cari.trim().toLowerCase();
+    if (t.length < 2) return [];
+    const d = t.replace(/\D/g, '');
+    return customers.filter((c) =>
+      [c.full_name, c.contact_name, c.wa_name].some((x) => String(x || '').toLowerCase().includes(t))
+      || (d.length >= 3 && ([c.id, c.phone_whatsapp].some((x) => String(x || '').includes(d)) || normPhone(c.phone_whatsapp).includes(normPhone(d)))))
+      .sort((a, b) => String(a.full_name || '').localeCompare(String(b.full_name || ''))).slice(0, 8);
+  }, [customers, cari]);
 
-    if (snap) {
-      const d = snap.data();
-      setCust({ ...KOSONG, ...d, nik: snap.id }); setFound('found'); setCari(snap.id);
-      loadImage(d.sim_url).then(setSimPrev);
-      setScanMsg({ tone: 'info', text: 'Pelanggan lama ditemukan dari KTP. Data tersimpan dipakai, foto KTP baru akan menggantikan yang lama.' });
-    } else {
-      setCust({ ...KOSONG, nik, full_name: nama, phone_whatsapp: phone }); setFound('new'); setCari(nik || phone);
-      if (gagal || (!nik && !nama)) setScanMsg({ tone: 'warn', text: 'Foto KTP tersimpan, tetapi NIK dan nama belum terbaca. Isi manual di bawah, atau foto ulang KTP (terang, mendatar, tanpa silau).' });
-      else if (nik.length !== 16) setScanMsg({ tone: 'warn', text: `NIK terbaca ${nik.length} digit (seharusnya 16). Periksa dan perbaiki NIK serta nama sesuai KTP.` });
-      else setScanMsg({ tone: 'info', text: 'NIK dan nama dibaca otomatis dari KTP. Cocokkan dengan fisik KTP sebelum menyimpan.' });
-    }
-  }
+  const pilih = (c) => { setCust(c); setCari(''); setIgnoreBL(false); setError(''); };
 
   async function simpan() {
     setError('');
-    const nik = cust.nik.replace(/\D/g, '');
-    if (nik.length !== 16) return setError('NIK harus 16 digit.');
-    if (!cust.full_name.trim() || !cust.phone_whatsapp.trim()) return setError('Nama dan No WhatsApp wajib diisi.');
+    if (!cust) return setError('Pilih pelanggan dulu.');
+    const nik = cust.id;
     if (cust.is_blacklisted && !ignoreBL) return setError('Pelanggan di-blacklist. Centang konfirmasi jika tetap ingin melanjutkan.');
     if (!vehicle) return setError('Pilih unit mobil.');
     if (vehicle.status === 'maintenance') return setError('Unit sedang servis.');
     if (!validTime) return setError('Tanggal mulai tidak valid.');
-    if (!ktp && !cust.ktp_url) return setError('Foto KTP wajib diunggah.');
-    if (!sim && !cust.sim_url) return setError('Foto SIM A wajib diunggah.');
+    if (!cust.ktp_url) return setError('Foto KTP pelanggan belum ada. Tekan “Ubah data” untuk melengkapinya.');
+    if (!cust.sim_url) return setError('Foto SIM A pelanggan belum ada. Tekan “Ubah data” untuk melengkapinya.');
 
     setBusy(true);
     try {
@@ -138,23 +95,11 @@ function Form() {
       const bentrok = await cekBentrok({ vehicleId, start: startDate, end: endDate });
       if (bentrok) { setConflict(bentrok); throw new Error('Jadwal bentrok dengan pesanan lain. Ubah unit atau waktu.'); }
 
-      let ktp_url = cust.ktp_url, sim_url = cust.sim_url;
-      try {
-        const [kd, sd] = await Promise.all([ktp ? toDataUrl(ktp) : null, sim ? toDataUrl(sim) : null]);
-        // ktp_url / sim_url berisi ID dokumen foto di koleksi `images`
-        if (kd) ktp_url = await saveImage(`ktp_${nik}`, kd, { kind: 'ktp', customer_nik: nik });
-        if (sd) sim_url = await saveImage(`sim_${nik}`, sd, { kind: 'sim', customer_nik: nik });
-      } catch { throw new Error('Foto KTP/SIM gagal diproses. Coba ambil ulang fotonya.'); }
-
       const phone = normPhone(cust.phone_whatsapp);
-      await writeSafe(setDoc(doc(db, 'customers', nik), {
-        nik, full_name: cust.full_name.trim(), phone_whatsapp: phone, ktp_url, sim_url,
-        is_blacklisted: !!cust.is_blacklisted, blacklist_reason: cust.blacklist_reason || '',
-      }, { merge: true }));
 
       const ref = doc(collection(db, 'bookings'));
       const data = {
-        booking_code: kodeBooking(), customer_nik: nik, customer_name: cust.full_name.trim(), customer_phone: phone,
+        booking_code: kodeBooking(), customer_nik: nik, customer_name: cust.full_name, customer_phone: phone,
         vehicle_id: vehicle.id, vehicle_plate: vehicle.plate_number, vehicle_model: vehicle.brand_model,
         service_type: layanan, duration_type: durasi, duration_qty: Number(qty) || 1,
         driver_fee: layanan === 'dengan_sopir' ? Number(driverFee) || 0 : 0,
@@ -192,16 +137,46 @@ function Form() {
       <h1 className="font-display text-2xl font-bold">Pesanan baru</h1>
 
       <Section title="Pelanggan">
-        <div className="flex gap-2">
-          <input className={inputCls} inputMode="numeric" placeholder="NIK atau No WhatsApp" value={cari}
-            onChange={(e) => setCari(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && cariPelanggan()} />
-          <button type="button" onClick={cariPelanggan} aria-label="Cari pelanggan" className="w-12 h-12 shrink-0 rounded-xl bg-petrol text-white grid place-items-center"><Search size={20} /></button>
-          <button type="button" onClick={() => setScanOpen(true)} aria-label="Pilih kontak WhatsApp dan foto KTP" className="w-12 h-12 shrink-0 rounded-xl bg-[#25D366] text-white grid place-items-center"><WhatsAppIcon size={24} /></button>
-        </div>
-        {scanMsg && <Alert tone={scanMsg.tone}>{scanMsg.text}</Alert>}
-        {found === 'found' && <Alert tone="info">Pelanggan lama ditemukan, data terisi otomatis.</Alert>}
-        {found === 'new' && <Alert tone="warn">Belum terdaftar. Lengkapi data pelanggan baru di bawah.</Alert>}
-        {cust.is_blacklisted && (
+        {!cust ? (
+          <>
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/40" />
+                <input className={`${inputCls} pl-11`} placeholder="Cari nama, NIK, atau No. HP" value={cari} onChange={(e) => setCari(e.target.value)} />
+              </div>
+              <button type="button" onClick={() => setSheet({ open: true, customer: null })} aria-label="Tambah pelanggan baru" className="w-12 h-12 shrink-0 rounded-xl bg-petrol text-white grid place-items-center"><Plus size={22} /></button>
+            </div>
+            {hasil.length > 0 && (
+              <ul className="space-y-2">
+                {hasil.map((c) => (
+                  <li key={c.id}>
+                    <button type="button" onClick={() => pilih(c)} className="w-full text-left bg-mist rounded-xl p-3 active:bg-petrol-soft">
+                      <span className="flex items-center justify-between gap-2"><b className="truncate">{c.full_name}</b>{c.is_blacklisted && <span className="shrink-0 text-xs font-semibold text-white bg-signal rounded-full px-2 py-0.5">Blacklist</span>}</span>
+                      <span className="block text-xs text-ink/60 truncate">{c.phone_whatsapp || '-'} · NIK {c.id}{c.contact_name || c.wa_name ? ` · ${[c.contact_name, c.wa_name].filter(Boolean).join(' / ')}` : ''}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {cari.trim().length >= 2 && !hasil.length && (
+              <Alert tone="warn">Pelanggan tidak ditemukan. Tekan tombol + untuk menambah pelanggan baru.</Alert>
+            )}
+          </>
+        ) : (
+          <div className="rounded-xl bg-mist p-3 space-y-2">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-semibold truncate">{cust.full_name}</p>
+                <p className="text-xs text-ink/60">{cust.phone_whatsapp || '-'} · NIK {cust.id}</p>
+                {(cust.contact_name || cust.wa_name) && <p className="text-xs text-ink/60 truncate">{[cust.contact_name && `Kontak: ${cust.contact_name}`, cust.wa_name && `WA: ${cust.wa_name}`].filter(Boolean).join(' · ')}</p>}
+              </div>
+              <button type="button" onClick={() => setCust(null)} className="text-sm font-semibold text-petrol shrink-0">Ganti</button>
+            </div>
+            <button type="button" onClick={() => setSheet({ open: true, customer: cust })} className="text-sm font-semibold text-petrol">Ubah data</button>
+          </div>
+        )}
+        {cust && (!cust.ktp_url || !cust.sim_url) && <Alert tone="warn">Foto {[!cust.ktp_url && 'KTP', !cust.sim_url && 'SIM A'].filter(Boolean).join(' dan ')} belum ada. Lengkapi lewat “Ubah data”.</Alert>}
+        {cust?.is_blacklisted && (
           <div className="rounded-xl bg-signal text-white p-3 space-y-2">
             <p className="font-bold">PELANGGAN BLACKLIST</p>
             <p className="text-sm">{cust.blacklist_reason || 'Tanpa alasan tercatat.'}</p>
@@ -210,17 +185,6 @@ function Form() {
               Saya sadar dan tetap ingin melanjutkan
             </label>
           </div>
-        )}
-        {found && (
-          <>
-            <Field label="NIK (16 digit)"><input className={inputCls} inputMode="numeric" maxLength={16} value={cust.nik} disabled={found === 'found'} onChange={(e) => setCust({ ...cust, nik: e.target.value })} /></Field>
-            <Field label="Nama lengkap"><input className={inputCls} value={cust.full_name} onChange={(e) => setCust({ ...cust, full_name: e.target.value })} /></Field>
-            <Field label="No WhatsApp"><input className={inputCls} inputMode="tel" value={cust.phone_whatsapp} onChange={(e) => setCust({ ...cust, phone_whatsapp: e.target.value })} /></Field>
-            <div className="grid grid-cols-2 gap-3">
-              <PhotoField label="Foto KTP" file={ktp} url={ktpPrev} onChange={setKtp} />
-              <PhotoField label="Foto SIM A" file={sim} url={simPrev} onChange={setSim} />
-            </div>
-          </>
         )}
       </Section>
 
@@ -270,9 +234,9 @@ function Form() {
       </Section>
 
       {error && <Alert>{error}</Alert>}
-      <button onClick={simpan} disabled={busy || !found} className={`${btnPrimary} w-full`}>{busy ? 'Menyimpan…' : 'Simpan pesanan'}</button>
-      {!found && <p className="text-center text-sm text-ink/60">Cari pelanggan dulu dengan NIK atau No WhatsApp, atau ketuk ikon WhatsApp untuk pilih kontak dan foto KTP.</p>}
-      <ScanKtpSheet open={scanOpen} onClose={() => setScanOpen(false)} onResult={terapkanScan} />
+      <button onClick={simpan} disabled={busy || !cust} className={`${btnPrimary} w-full`}>{busy ? 'Menyimpan…' : 'Simpan pesanan'}</button>
+      {!cust && <p className="text-center text-sm text-ink/60">Pilih pelanggan dulu, atau tambah pelanggan baru dengan tombol +.</p>}
+      <CustomerSheet open={sheet.open} customer={sheet.customer} onClose={() => setSheet({ open: false, customer: null })} onSaved={pilih} />
     </main>
   );
 }
