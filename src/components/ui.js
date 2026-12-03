@@ -74,3 +74,22 @@ export function Chips({ options, value, onChange }) {
     </div>
   );
 }
+
+// Label status berbentuk pil (dipakai di semua daftar agar seragam)
+export function Badge({ cls = 'bg-mist text-ink/70', children }) {
+  return <span className={`text-xs font-semibold rounded-full px-2.5 py-1 shrink-0 whitespace-nowrap ${cls}`}>{children}</span>;
+}
+
+// Kolom ringkas berlabel di bagian bawah kartu: [[label, nilai, kelasWarna?], ...]
+export function Cols({ items, cols = 2 }) {
+  return (
+    <dl className={`grid gap-x-3 gap-y-2 mt-2.5 pt-2.5 border-t border-line ${cols === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+      {items.map(([k, v, cls = '']) => (
+        <div key={k} className="min-w-0">
+          <dt className="text-[11px] uppercase tracking-wide text-ink/50">{k}</dt>
+          <dd className={`text-sm font-semibold truncate ${cls}`}>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

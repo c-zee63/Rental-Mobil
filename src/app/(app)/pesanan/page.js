@@ -5,8 +5,8 @@ import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestor
 import { Search } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { rupiah, tglPendek } from '@/lib/format';
-import { sisaTagihan, sudahLunas } from '@/lib/billing';
-import { Chips, inputCls } from '@/components/ui';
+import { sisaTagihan, sudahLunas, totalTagihan } from '@/lib/billing';
+import { Badge, Chips, Cols, inputCls } from '@/components/ui';
 
 const STATUS = { booked: ['Booked', 'bg-petrol-soft text-petrol-dark'], on_rent: ['On-Rent', 'bg-amber-soft text-ink'], completed: ['Selesai', 'bg-mist text-ink/70'], cancelled: ['Batal', 'bg-signal-soft text-signal'] };
 const FILTER = [['semua', 'Semua'], ['belum', 'Belum lunas'], ['aktif', 'Aktif'], ['selesai', 'Selesai'], ['batal', 'Batal']];
@@ -49,15 +49,20 @@ export default function PesananPage() {
           const sisa = sisaTagihan(b);
           return (
             <li key={b.id}>
-              <Link href={`/pesanan/detail?id=${b.id}`} className="block bg-white border border-line rounded-xl p-3">
-                <div className="flex justify-between gap-2">
-                  <p className="font-semibold truncate">{b.customer_name} <span className="font-normal text-ink/60">· {b.vehicle_plate}</span></p>
-                  <span className={`text-xs font-semibold rounded-full px-2.5 py-1 shrink-0 ${cls}`}>{lbl}</span>
+              <Link href={`/pesanan/detail?id=${b.id}`} className="block bg-white border border-line rounded-xl p-3 active:bg-mist">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold truncate">{b.customer_name}</p>
+                    <p className="text-xs text-ink/60 truncate">{b.vehicle_plate}{b.vehicle_model ? ` · ${b.vehicle_model}` : ''}</p>
+                  </div>
+                  <Badge cls={cls}>{lbl}</Badge>
                 </div>
-                <p className="text-xs text-ink/60 mt-1">{b.booking_code} · {tglPendek(b.start_datetime)} – {tglPendek(b.end_datetime)}</p>
-                {b.status !== 'cancelled' && (sisa > 0
-                  ? <p className="text-sm font-semibold text-signal mt-1">Sisa {rupiah(sisa)}</p>
-                  : <p className="text-sm font-semibold text-petrol mt-1">Lunas</p>)}
+                <Cols items={[
+                  ['Kode', b.booking_code],
+                  ['Periode', `${tglPendek(b.start_datetime)} – ${tglPendek(b.end_datetime)}`],
+                  ['Total tagihan', rupiah(totalTagihan(b))],
+                  ['Sisa', b.status === 'cancelled' ? '-' : sisa > 0 ? rupiah(sisa) : 'Lunas', b.status === 'cancelled' ? '' : sisa > 0 ? 'text-signal' : 'text-petrol'],
+                ]} />
               </Link>
             </li>
           );

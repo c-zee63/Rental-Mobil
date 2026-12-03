@@ -75,6 +75,7 @@ export default function HelpGuide() {
               <li>Di bagian <b>Pembayaran</b>, isi nominal (kosong = lunasi sisa), pilih Tunai/Transfer/QRIS, tekan <b>Catat pembayaran</b>.</li>
               <li>Tekan <b>Kirim invoice PDF via WhatsApp</b>. PDF dibuat otomatis, lalu menu Bagikan terbuka. Pilih WhatsApp, lalu pilih chat pelanggan.</li>
             </Langkah>
+            <p><b>Mau mencetak?</b> Buka <b>Pengaturan → Kirim dan cetak invoice</b> dan pilih metode <b>Cetak</b>. Setelah itu tombol invoice langsung membuka dialog cetak (pilih printer A4 yang sudah terpasang di komputer). Di HP, PDF dibagikan atau diunduh lalu dicetak dari aplikasi PDF. Pengaturan ini berlaku per perangkat.</p>
             <p>Jika HP/PC tidak mendukung berbagi file, PDF diunduh dan Anda melampirkannya manual di WhatsApp. Tombol kecil di bawahnya mengirim versi teks langsung ke nomor pelanggan. Pesanan yang sudah lunas menghasilkan <b>Kwitansi Pelunasan</b> dengan cap LUNAS.</p>
           </Bab>
 
@@ -101,7 +102,7 @@ export default function HelpGuide() {
           </Bab>
 
           <Bab judul="12. Cadangkan data">
-            <p>Firebase gratis tidak punya backup otomatis. Buka <b>Laporan</b>, ketuk ikon unduh di bagian paling atas, lalu unduh CSV atau JSON setiap bulan, lalu simpan di Google Drive atau PC. Foto KTP/SIM tidak ikut diunduh.</p>
+            <p>Firebase gratis tidak punya backup otomatis. Buka <b>Laporan</b>, ketuk ikon unduh di bagian paling atas, lalu unduh file Excel (.xlsx) setiap bulan, lalu simpan di Google Drive atau PC. Untuk memulihkan data, pakai tombol “Impor dari Excel” dengan file “cadangan lengkap”. Foto KTP/SIM tidak ikut diunduh.</p>
           </Bab>
 
           <Bab judul="13. Pasang di HP dan bekerja tanpa sinyal">

@@ -8,8 +8,8 @@ import { db } from '@/lib/firebase';
 import { useFleet } from '@/lib/useFleet';
 import { useLiveGps, bacaGps } from '@/lib/gpsLive';
 import { writeSafe } from '@/lib/images';
-import { rupiah, tglPendek, toDate, toISODate } from '@/lib/format';
-import { Alert, Chips, Field, Sheet, btnPrimary, inputCls } from '@/components/ui';
+import { hariKe, rupiah, tglPendek, toDate, toISODate } from '@/lib/format';
+import { Alert, Badge, Chips, Cols, Field, Sheet, btnPrimary, inputCls } from '@/components/ui';
 
 // Leaflet butuh `window` -> wajib client-only
 const MapGpsView = dynamic(() => import('@/components/MapGpsView'), {
@@ -18,6 +18,7 @@ const MapGpsView = dynamic(() => import('@/components/MapGpsView'), {
 });
 
 const STATUS = { available: 'Available', on_rent: 'On-Rent', maintenance: 'Servis' };
+const STATUS_CLS = { available: 'bg-petrol-soft text-petrol-dark', on_rent: 'bg-amber-soft text-ink', maintenance: 'bg-signal-soft text-signal' };
 const KOSONG = { plate_number: '', brand_model: '', daily_rate: '', status: 'available', current_odometer: '', next_service_odometer: '', tax_due_date: '', lat: '', lng: '', gps_external_url: '', gps_vendor: '', gps_device_id: '', gps_share_url: '', gps_api_url: '', gps_auth_type: 'none', gps_auth_value: '', gps_path_lat: '', gps_path_lng: '', gps_path_speed: '', gps_path_time: '', gps_speed_unit: 'kmh', gps_poll_sec: 30 };
 
 const PRESET = {
@@ -164,13 +165,23 @@ function Content() {
           {vehicles.map((v) => {
             const sisa = v.next_service_odometer ? v.next_service_odometer - (v.current_odometer || 0) : null;
             return (
-              <li key={v.id} className="bg-white border border-line rounded-xl p-3 flex items-start justify-between gap-2">
-                <div className="min-w-0 text-sm">
-                  <p className="font-semibold">{v.brand_model} <span className="font-normal text-ink/60">{v.plate_number}</span></p>
-                  <p className="text-ink/70">{STATUS[v.status] || v.status} · {rupiah(v.daily_rate)}/hari · {(v.current_odometer || 0).toLocaleString('id-ID')} km</p>
-                  <p className="text-ink/70">Oli {sisa != null ? `${sisa.toLocaleString('id-ID')} km lagi` : '-'} · Pajak {v.tax_due_date ? tglPendek(v.tax_due_date) : '-'}</p>
+              <li key={v.id} className="bg-white border border-line rounded-xl p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold truncate">{v.brand_model}</p>
+                    <p className="text-xs text-ink/60">{v.plate_number}</p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Badge cls={STATUS_CLS[v.status] || ''}>{STATUS[v.status] || v.status}</Badge>
+                    <button onClick={() => setEdit({ open: true, vehicle: v })} aria-label={`Ubah ${v.plate_number}`} className="w-9 h-9 grid place-items-center rounded-full border border-line"><Pencil size={15} /></button>
+                  </div>
                 </div>
-                <button onClick={() => setEdit({ open: true, vehicle: v })} aria-label={`Ubah ${v.plate_number}`} className="w-10 h-10 shrink-0 grid place-items-center rounded-full border border-line"><Pencil size={16} /></button>
+                <Cols items={[
+                  ['Tarif', `${rupiah(v.daily_rate)}/hari`],
+                  ['Odometer', `${(v.current_odometer || 0).toLocaleString('id-ID')} km`],
+                  ['Ganti oli', sisa != null ? (sisa <= 0 ? 'Sudah lewat' : `${sisa.toLocaleString('id-ID')} km lagi`) : '-', sisa != null && sisa <= 500 ? 'text-signal' : ''],
+                  ['Pajak', v.tax_due_date ? tglPendek(v.tax_due_date) : '-', v.tax_due_date && hariKe(v.tax_due_date) <= 30 ? 'text-signal' : ''],
+                ]} />
               </li>
             );
           })}

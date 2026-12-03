@@ -4,7 +4,7 @@ import { collection, doc, getDocs, limit, onSnapshot, query, updateDoc, where } 
 import { Search, ShieldAlert } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { loadImage, writeSafe } from '@/lib/images';
-import { Alert, Chips, Field, Sheet, btnPrimary, inputCls } from '@/components/ui';
+import { Alert, Chips, Cols, Field, Sheet, btnPrimary, inputCls } from '@/components/ui';
 
 export default function PelangganPage() {
   const [rows, setRows] = useState([]);
@@ -29,9 +29,12 @@ export default function PelangganPage() {
       <ul className="space-y-2">
         {list.map((c) => (
           <li key={c.id}>
-            <button onClick={() => setSel(c)} className="w-full text-left bg-white border border-line rounded-xl p-3 flex items-center justify-between gap-2">
-              <span className="min-w-0"><b className="block truncate">{c.full_name}</b><span className="text-xs text-ink/60">{c.nik} · {c.phone_whatsapp}</span></span>
-              {c.is_blacklisted && <span className="shrink-0 flex items-center gap-1 text-xs font-semibold text-white bg-signal rounded-full px-2.5 py-1"><ShieldAlert size={12} />Blacklist</span>}
+            <button onClick={() => setSel(c)} className="w-full text-left bg-white border border-line rounded-xl p-3 active:bg-mist">
+              <div className="flex items-start justify-between gap-2">
+                <b className="min-w-0 truncate">{c.full_name}</b>
+                {c.is_blacklisted && <span className="shrink-0 flex items-center gap-1 text-xs font-semibold text-white bg-signal rounded-full px-2.5 py-1"><ShieldAlert size={12} />Blacklist</span>}
+              </div>
+              <Cols items={[['NIK', c.id], ['WhatsApp', c.phone_whatsapp || '-']]} />
             </button>
           </li>
         ))}

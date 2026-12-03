@@ -10,7 +10,7 @@ import { rupiah, tglJam, tglPendek, toISODate, toDate } from '@/lib/format';
 import { sisaTagihan, totalTagihan } from '@/lib/billing';
 import PhotoField from '@/components/PhotoField';
 import BackupPanel from '@/components/BackupPanel';
-import { Alert, Chips, Field, Sheet, btnGhost, btnPrimary, inputCls } from '@/components/ui';
+import { Alert, Chips, Cols, Field, Sheet, btnGhost, btnPrimary, inputCls } from '@/components/ui';
 
 const KATEGORI = [['servis', 'Servis'], ['oli', 'Ganti oli'], ['cuci', 'Cuci'], ['pajak', 'Pajak'], ['lainnya', 'Lainnya']];
 const bulanIni = () => toISODate(new Date()).slice(0, 7);
@@ -88,9 +88,11 @@ export default function LaporanPage() {
           const profit = pendapatan - biaya;
           return (
             <button key={v.id} type="button" onClick={() => setDetail({ tipe: 'unit', vid: v.id })} className="w-full text-left bg-white border border-line rounded-xl p-3 active:bg-mist">
-              <div className="flex justify-between gap-2"><p className="font-semibold">{v.plate_number} <span className="font-normal text-ink/60">{v.brand_model}</span></p>
-                <p className={`font-bold ${profit < 0 ? 'text-signal' : 'text-petrol'}`}>{rupiah(profit)}</p></div>
-              <p className="text-xs text-ink/60 mt-1 flex items-center justify-between gap-2"><span>{n} sewa · pendapatan {rupiah(pendapatan)} · biaya {rupiah(biaya)}</span><ChevronRight size={16} className="shrink-0" /></p>
+              <div className="flex justify-between gap-2">
+                <p className="font-semibold min-w-0 truncate">{v.plate_number} <span className="font-normal text-ink/60">{v.brand_model}</span></p>
+                <p className={`font-bold shrink-0 ${profit < 0 ? 'text-signal' : 'text-petrol'}`}>{rupiah(profit)}</p>
+              </div>
+              <Cols cols={3} items={[['Sewa', `${n}x`], ['Pendapatan', rupiah(pendapatan)], ['Biaya', rupiah(biaya)]]} />
             </button>
           );
         })}
