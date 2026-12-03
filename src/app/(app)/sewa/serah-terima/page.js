@@ -6,7 +6,7 @@ import { collection, doc, getDoc, Timestamp, writeBatch } from 'firebase/firesto
 import { CheckCircle2 } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { writeSafe } from '@/lib/images';
-import { hitungOvertime } from '@/lib/pricing';
+import { hitungOvertime, tarifPesanan } from '@/lib/pricing';
 import { sumExtras, totalTagihan, sisaTagihan } from '@/lib/billing';
 import KirimInvoice from '@/components/KirimInvoice';
 import { rupiah, toDate, tglJam } from '@/lib/format';
@@ -47,11 +47,11 @@ function Form() {
       setB(bk); setV(veh);
       setOdo(String(veh?.current_odometer ?? ''));
       setExtras(bk.extra_fees || []);
-      if (type === 'checkin') setDenda(hitungOvertime({ end: toDate(bk.end_datetime), rate: veh?.daily_rate || 0 }).denda);
+      if (type === 'checkin') setDenda(hitungOvertime({ end: toDate(bk.end_datetime), rate: tarifPesanan(bk, veh) }).denda);
     })().catch(() => setError('Gagal memuat data. Periksa koneksi.'));
   }, [bookingId, type]);
 
-  const lembur = useMemo(() => (b && v && type === 'checkin' ? hitungOvertime({ end: toDate(b.end_datetime), rate: v.daily_rate }) : null), [b, v, type]);
+  const lembur = useMemo(() => (b && v && type === 'checkin' ? hitungOvertime({ end: toDate(b.end_datetime), rate: tarifPesanan(b, v) }) : null), [b, v, type]);
   const calc = b ? { ...b, overtime_fee: Number(denda) || 0, extra_total: sumExtras(extras) } : null;
   const sisa = calc ? sisaTagihan(calc) : 0;
   const bayarNum = bayar === null ? sisa : Math.max(0, Number(bayar) || 0);

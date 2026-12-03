@@ -8,7 +8,7 @@ import { db } from '@/lib/firebase';
 import { useFleet } from '@/lib/useFleet';
 import { useLiveGps, bacaGps } from '@/lib/gpsLive';
 import { writeSafe } from '@/lib/images';
-import { hariKe, rupiah, tglPendek, toDate, toISODate } from '@/lib/format';
+import { hariKe, tglPendek, toDate, toISODate } from '@/lib/format';
 import { Alert, Badge, Chips, Cols, Field, Sheet, btnPrimary, inputCls } from '@/components/ui';
 
 // Leaflet butuh `window` -> wajib client-only
@@ -19,7 +19,7 @@ const MapGpsView = dynamic(() => import('@/components/MapGpsView'), {
 
 const STATUS = { available: 'Available', on_rent: 'On-Rent', maintenance: 'Servis' };
 const STATUS_CLS = { available: 'bg-petrol-soft text-petrol-dark', on_rent: 'bg-amber-soft text-ink', maintenance: 'bg-signal-soft text-signal' };
-const KOSONG = { plate_number: '', brand_model: '', daily_rate: '', status: 'available', current_odometer: '', next_service_odometer: '', tax_due_date: '', lat: '', lng: '', gps_external_url: '', gps_vendor: '', gps_device_id: '', gps_share_url: '', gps_api_url: '', gps_auth_type: 'none', gps_auth_value: '', gps_path_lat: '', gps_path_lng: '', gps_path_speed: '', gps_path_time: '', gps_speed_unit: 'kmh', gps_poll_sec: 30 };
+const KOSONG = { plate_number: '', brand_model: '', status: 'available', current_odometer: '', next_service_odometer: '', tax_due_date: '', lat: '', lng: '', gps_external_url: '', gps_vendor: '', gps_device_id: '', gps_share_url: '', gps_api_url: '', gps_auth_type: 'none', gps_auth_value: '', gps_path_lat: '', gps_path_lng: '', gps_path_speed: '', gps_path_time: '', gps_speed_unit: 'kmh', gps_poll_sec: 30 };
 
 const PRESET = {
   // Traccar menyimpan kecepatan dalam knot; /api/positions mengembalikan daftar posisi terbaru
@@ -49,11 +49,11 @@ function VehicleSheet({ open, vehicle, onClose }) {
   }
 
   async function simpan() {
-    if (!cur.plate_number.trim() || !cur.brand_model.trim() || !Number(cur.daily_rate)) return setErr('Plat, model, dan tarif harian wajib diisi.');
+    if (!cur.plate_number.trim() || !cur.brand_model.trim()) return setErr('Plat dan model wajib diisi.');
     setBusy(true);
     const num = (x) => (x === '' || x == null ? null : Number(x));
     const data = {
-      plate_number: cur.plate_number.trim().toUpperCase(), brand_model: cur.brand_model.trim(), daily_rate: Number(cur.daily_rate),
+      plate_number: cur.plate_number.trim().toUpperCase(), brand_model: cur.brand_model.trim(),
       status: cur.status, current_odometer: num(cur.current_odometer) ?? 0, next_service_odometer: num(cur.next_service_odometer),
       tax_due_date: cur.tax_due_date ? Timestamp.fromDate(new Date(`${cur.tax_due_date}T00:00`)) : null,
       lat: num(cur.lat), lng: num(cur.lng), gps_external_url: (cur.gps_external_url || '').trim(),
@@ -77,7 +77,6 @@ function VehicleSheet({ open, vehicle, onClose }) {
       <div className="space-y-3">
         <Field label="Plat nomor"><input className={inputCls} value={cur.plate_number} onChange={set('plate_number')} /></Field>
         <Field label="Merek / model"><input className={inputCls} value={cur.brand_model} onChange={set('brand_model')} /></Field>
-        <Field label="Tarif harian (Rp)"><input className={inputCls} inputMode="numeric" value={cur.daily_rate} onChange={set('daily_rate')} /></Field>
         <Field label="Status"><Chips value={cur.status} onChange={(v) => setF({ ...cur, status: v })} options={Object.entries(STATUS)} /></Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Odometer (km)"><input className={inputCls} inputMode="numeric" value={cur.current_odometer} onChange={set('current_odometer')} /></Field>
@@ -177,7 +176,6 @@ function Content() {
                   </div>
                 </div>
                 <Cols items={[
-                  ['Tarif', `${rupiah(v.daily_rate)}/hari`],
                   ['Odometer', `${(v.current_odometer || 0).toLocaleString('id-ID')} km`],
                   ['Ganti oli', sisa != null ? (sisa <= 0 ? 'Sudah lewat' : `${sisa.toLocaleString('id-ID')} km lagi`) : '-', sisa != null && sisa <= 500 ? 'text-signal' : ''],
                   ['Pajak', v.tax_due_date ? tglPendek(v.tax_due_date) : '-', v.tax_due_date && hariKe(v.tax_due_date) <= 30 ? 'text-signal' : ''],

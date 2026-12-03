@@ -42,8 +42,8 @@ export default function HelpGuide() {
           </Bab>
 
           <Bab judul="3. Armada: tambah dan ubah unit">
-            <p>Isi plat, model, tarif harian, odometer, batas ganti oli (km), dan jatuh tempo pajak STNK. Data ini memicu <b>kartu peringatan</b> di Beranda: oli ≤ 500 km lagi dan pajak H-30.</p>
-            <Contoh>Avanza B 1234 XYZ, tarif Rp450.000, odometer 45.000, ganti oli di 50.000, pajak 10 Maret 2027. Saat odometer mencapai 49.600, kartu “Ganti oli 400 km lagi” muncul.</Contoh>
+            <p>Isi plat, model, odometer, batas ganti oli (km), dan jatuh tempo pajak STNK. Data ini memicu <b>kartu peringatan</b> di Beranda: oli ≤ 500 km lagi dan pajak H-30.</p>
+            <Contoh>Avanza B 1234 XYZ, odometer 45.000, ganti oli di 50.000, pajak 10 Maret 2027. Saat odometer mencapai 49.600, kartu “Ganti oli 400 km lagi” muncul.</Contoh>
             <p>Status unit: <b>Available</b>, <b>On-Rent</b> (otomatis berubah saat serah terima), atau <b>Servis</b> (unit tidak bisa dipesan).</p>
           </Bab>
 
@@ -56,7 +56,7 @@ export default function HelpGuide() {
               <li>Tekan <b>Simpan pesanan</b>.</li>
             </Langkah>
             <Contoh>Budi sewa Avanza 2 hari (24 jam × 2) mulai Sabtu 09:00 → Rp900.000. Dengan sopir Rp250.000/hari → +Rp500.000 = Rp1.400.000. DP Rp300.000 → sisa Rp1.100.000.</Contoh>
-            <p>Peringatan merah muncul bila jadwal <b>bentrok</b> dengan pesanan lain pada unit yang sama. Pelanggan blacklist ditandai merah dan perlu konfirmasi untuk lanjut. Tarif 12 jam = 60% harian, mingguan = 6,3× harian (ubah di <code>src/lib/pricing.js</code>).</p>
+            <p>Peringatan merah muncul bila jadwal <b>bentrok</b> dengan pesanan lain pada unit yang sama. Pelanggan blacklist ditandai merah dan perlu konfirmasi untuk lanjut. Tarif harian diisi bebas per pesanan (bersama kolom Tujuan). Total biaya = tarif × hari pemakaian; bila Total biaya diubah, tarif harian otomatis menjadi total ÷ hari pemakaian. 12 jam dihitung 0,5 hari, mingguan 7 hari.</p>
           </Bab>
 
           <Bab judul="5. Jadwal: timeline 14 hari">

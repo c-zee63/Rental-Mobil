@@ -63,7 +63,6 @@ const kolomUnit = [
   { h: 'No', f: (_, i) => i + 1, w: 6, t: 'tengah' },
   { h: 'Plat Nomor', f: (v) => v.plate_number, w: 14, t: 'tengah' },
   { h: 'Merek / Model', f: (v) => v.brand_model, w: 26 },
-  { h: 'Tarif Harian (Rp)', f: (v) => v.daily_rate || 0, w: 18, t: 'rupiah' },
   { h: 'Status', f: (v) => STATUS_UNIT[v.status] || v.status, w: 13, t: 'tengah' },
   { h: 'Odometer (km)', f: (v) => v.current_odometer ?? 0, w: 16, t: 'angka' },
   { h: 'Ganti Oli di (km)', f: (v) => v.next_service_odometer, w: 17, t: 'angka' },
@@ -193,7 +192,7 @@ export default function BackupPanel() {
         <Tombol k="pesanan" t="Pesanan" d="Semua pesanan, tagihan, dan sisa" />
         <Tombol k="pembayaran" t="Pembayaran" d="Riwayat DP dan pelunasan" />
         <Tombol k="pelanggan" t="Pelanggan" d="Tanpa foto KTP dan SIM" />
-        <Tombol k="unit" t="Unit armada" d="Tarif, odometer, pajak" />
+        <Tombol k="unit" t="Unit armada" d="Odometer, oli, pajak" />
         <Tombol k="biaya" t="Biaya operasional" d="Servis, oli, cuci, pajak" />
       </Section>
       {info && <Alert tone="info">{info}</Alert>}

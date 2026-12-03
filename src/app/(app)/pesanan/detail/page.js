@@ -6,7 +6,7 @@ import { doc, onSnapshot, Timestamp, updateDoc } from 'firebase/firestore';
 import { Trash2 } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { writeSafe } from '@/lib/images';
-import { sumExtras, totalTagihan, sisaTagihan } from '@/lib/billing';
+import { sumExtras, totalTagihan, sisaTagihan, hariText, punyaRincian } from '@/lib/billing';
 import KirimInvoice from '@/components/KirimInvoice';
 import { rupiah, tglJam, tglPendek } from '@/lib/format';
 import ExtraFeesEditor from '@/components/ExtraFeesEditor';
@@ -71,6 +71,7 @@ function Detail() {
       <Section title="Pesanan">
         <dl className="text-sm space-y-1.5">
           <div className="flex justify-between"><dt>Unit</dt><dd>{b.vehicle_model} · {b.vehicle_plate}</dd></div>
+          {b.destination && <div className="flex justify-between gap-4"><dt>Tujuan</dt><dd className="text-right">{b.destination}</dd></div>}
           <div className="flex justify-between"><dt>Layanan</dt><dd>{b.service_type === 'dengan_sopir' ? 'Dengan sopir' : 'Lepas kunci'}</dd></div>
           <div className="flex justify-between gap-4"><dt>Jadwal</dt><dd className="text-right">{tglJam(b.start_datetime)}<br />{tglJam(b.end_datetime)}</dd></div>
           {b.deposit_amount > 0 && <div className="flex justify-between"><dt>Deposit</dt><dd>{rupiah(b.deposit_amount)} · {b.deposit_returned ? 'sudah dikembalikan' : 'ditahan'}</dd></div>}
@@ -86,7 +87,12 @@ function Detail() {
         <>
           <Section title="Tagihan">
             <dl className="text-sm space-y-1.5">
-              <div className="flex justify-between"><dt>Biaya sewa</dt><dd>{rupiah(b.total_price)}</dd></div>
+              {punyaRincian(b) ? (<>
+                <div className="flex justify-between"><dt>Tarif harian</dt><dd>{rupiah(b.daily_rate)}</dd></div>
+                <div className="flex justify-between"><dt>Hari pemakaian</dt><dd>{hariText(b.usage_days)}</dd></div>
+                {b.driver_total > 0 && <div className="flex justify-between"><dt>Biaya sopir</dt><dd>{rupiah(b.driver_total)}</dd></div>}
+                <div className="flex justify-between font-semibold"><dt>Total biaya</dt><dd>{rupiah(b.total_price)}</dd></div>
+              </>) : <div className="flex justify-between"><dt>Biaya sewa</dt><dd>{rupiah(b.total_price)}</dd></div>}
               {b.overtime_fee > 0 && <div className="flex justify-between"><dt>Denda overtime</dt><dd>{rupiah(b.overtime_fee)}</dd></div>}
               {(b.extra_fees || []).map((x, i) => <div key={i} className="flex justify-between"><dt>{x.label}</dt><dd>{rupiah(x.amount)}</dd></div>)}
               <div className="flex justify-between font-semibold"><dt>Total</dt><dd>{rupiah(totalTagihan(b))}</dd></div>

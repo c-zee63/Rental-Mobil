@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { doc, getDoc, increment, Timestamp, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { cekBentrok } from '@/lib/booking';
-import { hargaPerpanjang } from '@/lib/pricing';
+import { hargaPerpanjang, hariPerpanjang, tarifPesanan } from '@/lib/pricing';
 import KirimInvoice from '@/components/KirimInvoice';
 import { rupiah, toDate, tglJam } from '@/lib/format';
 import { writeSafe } from '@/lib/images';
@@ -26,7 +26,7 @@ function Form() {
       const bs = await getDoc(doc(db, 'bookings', bookingId));
       const bk = { id: bs.id, ...bs.data() };
       const vs = await getDoc(doc(db, 'vehicles', bk.vehicle_id));
-      setB(bk); setRate(vs.data()?.daily_rate || 0);
+      setB(bk); setRate(tarifPesanan(bk, vs.data()));
     })().catch(() => setError('Gagal memuat pesanan.'));
   }, [bookingId]);
 
@@ -47,9 +47,9 @@ function Form() {
     try {
       const bentrok = await cekBentrok({ vehicleId: b.vehicle_id, start: oldEnd, end: newEnd, excludeId: b.id });
       if (bentrok) throw new Error('Perpanjangan bentrok dengan pesanan berikutnya.');
-      const upd = { end_datetime: Timestamp.fromDate(newEnd), total_price: (b.total_price || 0) + extra, extended_count: increment(1) };
+      const upd = { end_datetime: Timestamp.fromDate(newEnd), total_price: (b.total_price || 0) + extra, usage_days: (Number(b.usage_days) || 0) + hariPerpanjang(h), extended_count: increment(1) };
       await writeSafe(updateDoc(doc(db, 'bookings', b.id), upd));
-      setDone({ ...b, end_datetime: upd.end_datetime, total_price: upd.total_price });
+      setDone({ ...b, end_datetime: upd.end_datetime, total_price: upd.total_price, usage_days: upd.usage_days });
     } catch (e) { setError(e.message); }
     finally { setBusy(false); }
   }

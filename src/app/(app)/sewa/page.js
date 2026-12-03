@@ -8,7 +8,8 @@ import { db } from '@/lib/firebase';
 import { useFleet } from '@/lib/useFleet';
 import { writeSafe } from '@/lib/images';
 import { cekBentrok, kodeBooking } from '@/lib/booking';
-import { DURASI, hitungTarif, DENDA_PER_JAM, GRACE_MENIT } from '@/lib/pricing';
+import { DURASI, hitungBiaya, DENDA_PER_JAM, GRACE_MENIT } from '@/lib/pricing';
+import TarifTujuan from '@/components/TarifTujuan';
 import KirimInvoice from '@/components/KirimInvoice';
 import { normPhone, rupiah, toLocalInput, tglJam } from '@/lib/format';
 import CustomerSheet from '@/components/CustomerSheet';
@@ -37,6 +38,7 @@ function Form() {
   const [qty, setQty] = useState(1);
   const [start, setStart] = useState(() => defaultStart(sp.get('start')));
   const [dp, setDp] = useState(0);
+  const [tt, setTt] = useState({ tarifIn: '', totalIn: '', mode: 'tarif', tujuan: '' }); // tarif harian, total biaya, tujuan
   const [deposit, setDeposit] = useState(0);
 
   const [conflict, setConflict] = useState(null);
@@ -46,8 +48,8 @@ function Form() {
 
   const vehicle = vehicles.find((v) => v.id === vehicleId);
   const calc = useMemo(
-    () => hitungTarif({ rate: vehicle?.daily_rate || 0, durasi, qty: Number(qty), layanan, driverFee: Number(driverFee) || 0, dp: Number(dp) || 0 }),
-    [vehicle, durasi, qty, layanan, driverFee, dp]
+    () => hitungBiaya({ tarif: tt.tarifIn, total: tt.totalIn, mode: tt.mode, durasi, qty: Number(qty), layanan, driverFee: Number(driverFee) || 0, dp: Number(dp) || 0 }),
+    [tt, durasi, qty, layanan, driverFee, dp]
   );
   const startDate = new Date(start);
   const endDate = new Date(startDate.getTime() + calc.hours * 36e5);
@@ -84,6 +86,7 @@ function Form() {
     const nik = cust.id;
     if (cust.is_blacklisted && !ignoreBL) return setError('Pelanggan di-blacklist. Centang konfirmasi jika tetap ingin melanjutkan.');
     if (!vehicle) return setError('Pilih unit mobil.');
+    if (!calc.rate) return setError('Isi tarif harian atau total biaya.');
     if (vehicle.status === 'maintenance') return setError('Unit sedang servis.');
     if (!validTime) return setError('Tanggal mulai tidak valid.');
     if (!cust.ktp_url) return setError('Foto KTP pelanggan belum ada. Tekan “Ubah data” untuk melengkapinya.');
@@ -102,7 +105,8 @@ function Form() {
         booking_code: kodeBooking(), customer_nik: nik, customer_name: cust.full_name, customer_phone: phone,
         vehicle_id: vehicle.id, vehicle_plate: vehicle.plate_number, vehicle_model: vehicle.brand_model,
         service_type: layanan, duration_type: durasi, duration_qty: Number(qty) || 1,
-        driver_fee: layanan === 'dengan_sopir' ? Number(driverFee) || 0 : 0,
+        driver_fee: layanan === 'dengan_sopir' ? Number(driverFee) || 0 : 0, driver_total: calc.sopir,
+        daily_rate: calc.rate, usage_days: calc.hari, destination: tt.tujuan.trim(),
         start_datetime: Timestamp.fromDate(startDate), end_datetime: Timestamp.fromDate(endDate),
         total_price: calc.total, dp_paid: Number(dp) || 0, deposit_amount: Number(deposit) || 0,
         overtime_fee: 0, extra_fees: [], extra_total: 0, deposit_returned: false,
@@ -192,7 +196,7 @@ function Form() {
         <Field label="Unit">
           <select className={inputCls} value={vehicleId} onChange={(e) => setVehicleId(e.target.value)}>
             <option value="">Pilih mobil…</option>
-            {vehicles.map((v) => <option key={v.id} value={v.id}>{v.brand_model} · {v.plate_number} · {rupiah(v.daily_rate)}/hari{v.status === 'maintenance' ? ' (servis)' : ''}</option>)}
+            {vehicles.map((v) => <option key={v.id} value={v.id}>{v.brand_model} · {v.plate_number}{v.status === 'maintenance' ? ' (servis)' : ''}</option>)}
           </select>
         </Field>
         <Field label="Layanan">
@@ -219,14 +223,17 @@ function Form() {
       </Section>
 
       <Section title="Biaya">
+        <TarifTujuan f={tt} setF={setTt} calc={calc} />
         <div className="grid grid-cols-2 gap-3">
           <Field label="DP dibayar"><input className={inputCls} inputMode="numeric" value={dp} onChange={(e) => setDp(e.target.value)} /></Field>
           <Field label="Deposit"><input className={inputCls} inputMode="numeric" value={deposit} onChange={(e) => setDeposit(e.target.value)} /></Field>
         </div>
         <dl className="text-sm space-y-1.5 border-t border-line pt-3">
+          <div className="flex justify-between"><dt>Tarif harian</dt><dd>{rupiah(calc.rate)}</dd></div>
+          <div className="flex justify-between"><dt>Hari pemakaian</dt><dd>{String(calc.hari).replace('.', ',')} hari</dd></div>
           <div className="flex justify-between"><dt>Sewa</dt><dd>{rupiah(calc.sewa)}</dd></div>
           {calc.sopir > 0 && <div className="flex justify-between"><dt>Sopir</dt><dd>{rupiah(calc.sopir)}</dd></div>}
-          <div className="flex justify-between font-semibold"><dt>Total</dt><dd>{rupiah(calc.total)}</dd></div>
+          <div className="flex justify-between font-semibold"><dt>Total biaya</dt><dd>{rupiah(calc.total)}</dd></div>
           <div className="flex justify-between"><dt>DP</dt><dd>- {rupiah(Number(dp) || 0)}</dd></div>
           <div className="flex justify-between text-base font-bold text-petrol"><dt>Sisa tagihan</dt><dd>{rupiah(calc.sisa)}</dd></div>
           <p className="text-xs text-ink/60 pt-1">Denda overtime: {DENDA_PER_JAM * 100}% tarif harian per jam setelah toleransi {GRACE_MENIT} menit.</p>

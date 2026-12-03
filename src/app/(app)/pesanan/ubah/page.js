@@ -6,7 +6,8 @@ import { doc, getDoc, Timestamp, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useFleet } from '@/lib/useFleet';
 import { cekBentrok } from '@/lib/booking';
-import { DURASI, hitungTarif } from '@/lib/pricing';
+import { DURASI, hitungBiaya, hariPakai } from '@/lib/pricing';
+import TarifTujuan from '@/components/TarifTujuan';
 import { writeSafe } from '@/lib/images';
 import { rupiah, toDate, toLocalInput, tglJam } from '@/lib/format';
 import { Alert, Chips, Field, Section, btnPrimary, inputCls } from '@/components/ui';
@@ -26,7 +27,10 @@ function Form() {
       if (!s.exists()) return setError('Pesanan tidak ditemukan.');
       const x = { id: s.id, ...s.data() };
       setB(x);
+      const dur = x.duration_type || '24h', q = x.duration_qty || 1;
+      const rateAwal = x.daily_rate ? Number(x.daily_rate) : Math.round(Math.max(0, (x.total_price || 0) - (x.driver_total || 0)) / (hariPakai(dur, q) || 1));
       setF({
+        tarifIn: String(rateAwal), totalIn: String(x.total_price || 0), mode: 'tarif', tujuan: x.destination || '',
         vehicleId: x.vehicle_id, layanan: x.service_type || 'lepas_kunci', driverFee: x.driver_fee || 250000,
         durasi: x.duration_type || '24h', qty: x.duration_qty || 1, start: toLocalInput(toDate(x.start_datetime)), deposit: x.deposit_amount || 0,
       });
@@ -34,7 +38,7 @@ function Form() {
   }, [id]);
 
   const vehicle = vehicles.find((v) => v.id === f?.vehicleId);
-  const calc = useMemo(() => (f ? hitungTarif({ rate: vehicle?.daily_rate || 0, durasi: f.durasi, qty: Number(f.qty), layanan: f.layanan, driverFee: Number(f.driverFee) || 0 }) : null), [f, vehicle]);
+  const calc = useMemo(() => (f ? hitungBiaya({ tarif: f.tarifIn, total: f.totalIn, mode: f.mode, durasi: f.durasi, qty: Number(f.qty), layanan: f.layanan, driverFee: Number(f.driverFee) || 0 }) : null), [f]);
   const startDate = f ? new Date(f.start) : null;
   const endDate = calc && startDate ? new Date(startDate.getTime() + calc.hours * 36e5) : null;
   const ok = startDate && !isNaN(startDate);
@@ -53,6 +57,7 @@ function Form() {
     setError('');
     if (!vehicle || !ok) return setError('Unit atau tanggal tidak valid.');
     if (vehicle.status === 'maintenance') return setError('Unit sedang servis.');
+    if (!calc.rate) return setError('Isi tarif harian atau total biaya.');
     setBusy(true);
     try {
       const bentrok = await cekBentrok({ vehicleId: vehicle.id, start: startDate, end: endDate, excludeId: b.id });
@@ -62,6 +67,7 @@ function Form() {
         service_type: f.layanan, duration_type: f.durasi, duration_qty: Number(f.qty) || 1,
         driver_fee: f.layanan === 'dengan_sopir' ? Number(f.driverFee) || 0 : 0,
         start_datetime: Timestamp.fromDate(startDate), end_datetime: Timestamp.fromDate(endDate),
+        driver_total: calc.sopir, daily_rate: calc.rate, usage_days: calc.hari, destination: (f.tujuan || '').trim(),
         total_price: calc.total, deposit_amount: Number(f.deposit) || 0,
       }));
       router.replace(`/pesanan/detail?id=${b.id}`);
@@ -75,7 +81,7 @@ function Form() {
       <Section title="Unit dan jadwal">
         <Field label="Unit">
           <select className={inputCls} value={f.vehicleId} onChange={set('vehicleId')}>
-            {vehicles.map((v) => <option key={v.id} value={v.id}>{v.brand_model} · {v.plate_number} · {rupiah(v.daily_rate)}/hari</option>)}
+            {vehicles.map((v) => <option key={v.id} value={v.id}>{v.brand_model} · {v.plate_number}</option>)}
           </select>
         </Field>
         <Chips value={f.layanan} onChange={(v) => setF({ ...f, layanan: v })} options={[['lepas_kunci', 'Lepas kunci'], ['dengan_sopir', 'Dengan sopir']]} />
@@ -85,6 +91,7 @@ function Form() {
           <Field label="Jumlah"><input className={inputCls} type="number" min={1} value={f.qty} onChange={set('qty')} /></Field>
           <Field label="Mulai"><input className={inputCls} type="datetime-local" value={f.start} onChange={set('start')} /></Field>
         </div>
+        <TarifTujuan f={f} setF={setF} calc={calc} />
         <Field label="Deposit"><input className={inputCls} inputMode="numeric" value={f.deposit} onChange={set('deposit')} /></Field>
         {ok && <p className="text-sm">Selesai: <b>{tglJam(endDate)}</b> · Total baru <b>{rupiah(calc.total)}</b> (sudah dibayar {rupiah(b.dp_paid)})</p>}
         {conflict && <Alert>Bentrok dengan {conflict.customer_name} ({tglJam(conflict.start_datetime)} – {tglJam(conflict.end_datetime)}).</Alert>}

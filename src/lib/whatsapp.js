@@ -1,5 +1,5 @@
 import { rupiah, tglJam, normPhone } from '@/lib/format';
-import { totalTagihan, sisaTagihan } from '@/lib/billing';
+import { totalTagihan, sisaTagihan, hariText, punyaRincian } from '@/lib/billing';
 
 const BISNIS = process.env.NEXT_PUBLIC_BUSINESS_NAME || 'Rental Mobil';
 
@@ -19,10 +19,13 @@ export function invoiceText(b, jenis = 'booking', biz = {}) {
     `Nama: ${b.customer_name}`,
     `Unit: ${b.vehicle_model ? b.vehicle_model + ' ' : ''}(${b.vehicle_plate})`,
     `Layanan: ${b.service_type === 'dengan_sopir' ? 'Dengan sopir' : 'Lepas kunci'}`,
+    ...(b.destination ? [`Tujuan: ${b.destination}`] : []),
     `Mulai: ${tglJam(b.start_datetime)}`,
     `Selesai: ${tglJam(b.end_datetime)}`,
     '',
-    `Biaya sewa: ${rupiah(b.total_price)}`,
+    ...(punyaRincian(b)
+      ? [`Tarif harian: ${rupiah(b.daily_rate)}`, `Hari pemakaian: ${hariText(b.usage_days)}`, ...(b.driver_total > 0 ? [`Biaya sopir: ${rupiah(b.driver_total)}`] : []), `Total biaya: ${rupiah(b.total_price)}`]
+      : [`Biaya sewa: ${rupiah(b.total_price)}`]),
   ];
   if (b.overtime_fee) L.push(`Denda overtime: ${rupiah(b.overtime_fee)}`);
   (b.extra_fees || []).forEach((x) => L.push(`${x.label}: ${rupiah(x.amount)}`));

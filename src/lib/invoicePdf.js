@@ -1,5 +1,5 @@
 import { rupiah, tglJam, tglPendek } from '@/lib/format';
-import { totalTagihan, sisaTagihan } from '@/lib/billing';
+import { totalTagihan, sisaTagihan, hariText, punyaRincian } from '@/lib/billing';
 
 const rp = (n) => rupiah(n).replace(/\u00a0/g, ' ');
 
@@ -151,6 +151,7 @@ export async function buatInvoicePdf(b, jenis = 'booking', biz = {}) {
   info('No. WhatsApp', b.customer_phone);
   info('Unit', `${b.vehicle_model ? b.vehicle_model + ' - ' : ''}${b.vehicle_plate}`);
   info('Layanan', b.service_type === 'dengan_sopir' ? 'Dengan sopir' : 'Lepas kunci');
+  info('Tujuan', b.destination);
   info('Mulai', tglJam(b.start_datetime));
   info('Selesai', tglJam(b.end_datetime));
   y += 4;
@@ -171,7 +172,12 @@ export async function buatInvoicePdf(b, jenis = 'booking', biz = {}) {
   };
 
   header('Rincian biaya', 'Jumlah');
-  row('Biaya sewa', rp(b.total_price));
+  if (punyaRincian(b)) {
+    row('Tarif harian', rp(b.daily_rate));
+    row('Hari pemakaian', hariText(b.usage_days));
+    if (b.driver_total > 0) row('Biaya sopir', rp(b.driver_total));
+    row('Total biaya', rp(b.total_price), { bold: true });
+  } else row('Biaya sewa', rp(b.total_price));
   if (b.overtime_fee) row('Denda overtime', rp(b.overtime_fee));
   (b.extra_fees || []).forEach((e) => row(e.label, rp(e.amount)));
   doc.setDrawColor(190); doc.setLineWidth(0.2); doc.line(M, y - 3, R, y - 3);
