@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -42,7 +42,24 @@ function FitBounds({ points, focusId, vehicles }) {
  *  - bookings: booking aktif (untuk menampilkan nama penyewa unit On-Rent)
  *  - focusId : (opsional) id kendaraan yang langsung di-zoom
  */
+// Sumber peta. Dengan NEXT_PUBLIC_GEOAPIFY_KEY diisi -> Geoapify (gratis, komersial boleh dengan atribusi).
+// Tanpa kunci, atau bila Geoapify gagal memuat peta berulang kali (kunci salah/kuota habis) -> otomatis kembali ke OpenStreetMap.
+const GEO_KEY = process.env.NEXT_PUBLIC_GEOAPIFY_KEY;
+const GEO_GAYA = process.env.NEXT_PUBLIC_GEOAPIFY_STYLE || 'osm-bright';
+const TILE_OSM = {
+  id: 'osm',
+  url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+};
+const TILE_GEO = GEO_KEY && {
+  id: 'geoapify',
+  url: `https://maps.geoapify.com/v1/tile/${GEO_GAYA}/{z}/{x}/{y}{r}.png?apiKey=${GEO_KEY}`,
+  attribution: 'Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noreferrer">Geoapify</a> | <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">&copy; OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">&copy; OpenStreetMap contributors</a>',
+};
+
 export default function MapGpsView({ vehicles = [], bookings = [], focusId }) {
+  const [galatTile, setGalatTile] = useState(0);
+  const tile = TILE_GEO && galatTile < 6 ? TILE_GEO : TILE_OSM; // 6 potongan peta gagal -> pakai OSM
   const located = useMemo(
     () => vehicles.filter((v) => Number.isFinite(Number(v.lat)) && Number.isFinite(Number(v.lng)))
                   .map((v) => ({ ...v, lat: Number(v.lat), lng: Number(v.lng) })),
@@ -66,8 +83,10 @@ export default function MapGpsView({ vehicles = [], bookings = [], focusId }) {
       <div className="h-[60dvh] lg:h-[70dvh] rounded-2xl overflow-hidden border border-line">
         <MapContainer center={DEFAULT_CENTER} zoom={12} scrollWheelZoom className="h-full w-full">
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            key={tile.id}
+            attribution={tile.attribution}
+            url={tile.url}
+            eventHandlers={tile.id === 'geoapify' ? { tileerror: () => setGalatTile((n) => n + 1) } : undefined}
           />
           <FitBounds points={points} focusId={focusId} vehicles={located} />
           {located.map((v) => {

@@ -31,3 +31,9 @@ Semua query memakai satu filter range / equality sehingga tidak butuh composite 
 - Invoice PDF dibuat di browser (jsPDF) dan dikirim lewat menu Bagikan HP. wa.me tidak bisa melampirkan file.
 - Kolom GPS: link buka, link pantau publik, API JSON (auth none/bearer/basic/header), path lat/lng/speed/waktu, satuan, interval, tombol Uji koneksi.
 - Ikon "?" di kanan bawah membuka panduan penggunaan.
+
+## Tampilan laptop & reset data
+- Layar lebar (>= 1024px / `lg:`): menu samping (`components/Sidebar.js`), konten melebar dengan grid, pop-up di tengah layar. Di HP tampilan tidak berubah (bottom nav, satu kolom).
+- Reset data latihan: Pengaturan > "Mulai pemakaian sungguhan" (`components/ResetPanel.js`, `lib/resetData.js`). Menghapus `bookings`, `handovers`, `expenses`, dan foto nota (`images` dengan `kind: 'receipt'`). TIDAK menghapus `customers` (+ foto KTP/SIM), `vehicles`, `settings/business`. Unit `on_rent` dikembalikan ke `available`.
+- PIN disimpan sebagai hash SHA-256 + salt di `settings/security` (sudah tercakup rule `settings/{id}`). Lupa PIN: verifikasi kata sandi akun lalu buat PIN baru.
+- Peta: `components/MapGpsView.js` memakai Geoapify bila `NEXT_PUBLIC_GEOAPIFY_KEY` diisi (atribusi Geoapify/OpenMapTiles/OSM wajib tampil di peta). Kosong, atau gagal memuat berulang kali -> otomatis OpenStreetMap. Setelah mengubah env di Vercel, lakukan Redeploy.

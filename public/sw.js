@@ -1,6 +1,7 @@
 // Service worker sederhana: aplikasi tetap bisa dibuka saat offline (setelah pernah dibuka online).
 // Data Firestore ditangani oleh cache offline Firestore sendiri.
 const V = 'v1';
+const MAKS_STATIC = 120; // jumlah aset maksimum; yang terlama dibuang
 const STATIC = `static-${V}`, PAGES = `pages-${V}`, TILES = `tiles-${V}`;
 
 self.addEventListener('install', (e) => {
@@ -37,7 +38,12 @@ self.addEventListener('fetch', (e) => {
       const hit = await c.match(req);
       if (hit) return hit;
       const r = await fetch(req);
-      if (r.ok) c.put(req, r.clone());
+      if (r.ok) {
+        c.put(req, r.clone()).then(async () => {
+          const ks = await c.keys();
+          await Promise.all(ks.slice(0, Math.max(0, ks.length - MAKS_STATIC)).map((k) => c.delete(k)));
+        }).catch(() => {});
+      }
       return r;
     }));
     return;
