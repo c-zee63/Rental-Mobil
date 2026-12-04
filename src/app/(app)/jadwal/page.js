@@ -43,7 +43,9 @@ export default function JadwalPage() {
 
   async function batalkan(b) {
     if (!confirm(`Batalkan pesanan ${b.booking_code}?`)) return;
-    await updateDoc(doc(db, 'bookings', b.id), { status: 'cancelled' });
+    let hangus = 0;
+    if ((b.dp_paid || 0) > 0 && confirm(`DP/pembayaran ${rupiah(b.dp_paid)} sudah diterima.\n\nOK = DP HANGUS (jadi pendapatan)\nBatal = DP dikembalikan ke pelanggan`)) hangus = b.dp_paid;
+    await updateDoc(doc(db, 'bookings', b.id), { status: 'cancelled', forfeited_dp: hangus, cancelled_at: Timestamp.now() });
     setSel(null);
   }
 

@@ -23,6 +23,19 @@ export async function cekBentrok({ vehicleId, start, end, excludeId }) {
 
 export function kodeBooking(d = new Date()) {
   const p = (n) => String(n).padStart(2, '0');
-  const rand = Math.random().toString(36).slice(2, 5).toUpperCase();
+  const rand = Math.random().toString(36).slice(2, 7).toUpperCase().padEnd(5, '0');
   return `RM${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${rand}`;
+}
+
+// Buat kode yang belum dipakai pesanan lain (maks 5 percobaan). Bila offline/gagal cek, pakai kode acak biasa.
+export async function kodeBookingUnik() {
+  let kode = kodeBooking();
+  for (let i = 0; i < 5; i++) {
+    try {
+      const s = await getDocs(query(collection(db, 'bookings'), where('booking_code', '==', kode)));
+      if (s.empty) return kode;
+      kode = kodeBooking();
+    } catch { return kode; }
+  }
+  return kode;
 }

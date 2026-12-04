@@ -7,7 +7,7 @@ import { Search, CheckCircle2, Plus } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { useFleet } from '@/lib/useFleet';
 import { writeSafe } from '@/lib/images';
-import { cekBentrok, kodeBooking } from '@/lib/booking';
+import { cekBentrok, kodeBookingUnik } from '@/lib/booking';
 import { DURASI, hitungBiaya, DENDA_PER_JAM, GRACE_MENIT } from '@/lib/pricing';
 import TarifTujuan from '@/components/TarifTujuan';
 import KirimInvoice from '@/components/KirimInvoice';
@@ -87,6 +87,8 @@ function Form() {
     if (cust.is_blacklisted && !ignoreBL) return setError('Pelanggan di-blacklist. Centang konfirmasi jika tetap ingin melanjutkan.');
     if (!vehicle) return setError('Pilih unit mobil.');
     if (!calc.rate) return setError('Isi tarif harian atau total biaya.');
+    if (Number(dp) < 0) return setError('DP tidak boleh negatif.');
+    if (Number(dp) > calc.total) return setError(`DP (${rupiah(Number(dp))}) melebihi total biaya (${rupiah(calc.total)}). Periksa nominalnya.`);
     if (vehicle.status === 'maintenance') return setError('Unit sedang servis.');
     if (!validTime) return setError('Tanggal mulai tidak valid.');
     if (!cust.ktp_url) return setError('Foto KTP pelanggan belum ada. Tekan “Ubah data” untuk melengkapinya.');
@@ -102,7 +104,7 @@ function Form() {
 
       const ref = doc(collection(db, 'bookings'));
       const data = {
-        booking_code: kodeBooking(), customer_nik: nik, customer_name: cust.full_name, customer_phone: phone,
+        booking_code: await kodeBookingUnik(), customer_nik: nik, customer_name: cust.full_name, customer_phone: phone,
         vehicle_id: vehicle.id, vehicle_plate: vehicle.plate_number, vehicle_model: vehicle.brand_model,
         service_type: layanan, duration_type: durasi, duration_qty: Number(qty) || 1,
         driver_fee: layanan === 'dengan_sopir' ? Number(driverFee) || 0 : 0, driver_total: calc.sopir,

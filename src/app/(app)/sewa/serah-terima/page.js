@@ -58,6 +58,10 @@ function Form() {
 
   async function simpan() {
     setError('');
+    if (type === 'checkout' && b.status !== 'booked') return setError('Pesanan ini sudah tidak berstatus Booked, jadi tidak bisa diserahterimakan lagi. Muat ulang halaman.');
+    if (type === 'checkin' && b.status !== 'on_rent') return setError('Pesanan ini tidak sedang disewa (mungkin sudah diterima kembali). Muat ulang halaman.');
+    if (type === 'checkout' && v?.status === 'on_rent') return setError('Unit ini masih tercatat disewa pesanan lain. Terima unit kembali dulu sebelum menyerahkannya.');
+    if (type === 'checkout' && v?.status === 'maintenance') return setError('Unit sedang servis. Ubah statusnya di Armada dulu.');
     const odoNum = Number(odo);
     if (!odoNum || odoNum < (v?.current_odometer || 0)) return setError(`Odometer tidak boleh lebih kecil dari ${v?.current_odometer ?? 0} km.`);
 

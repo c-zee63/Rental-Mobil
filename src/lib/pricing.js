@@ -14,7 +14,7 @@ const bulat = (n) => Math.round(n / 1000) * 1000;
 /** Hari pemakaian dari durasi (12 jam = 0,5 hari; mingguan = 7 hari). */
 export const hariPakai = (durasi = '24h', qty = 1) => {
   const q = Math.max(1, Math.floor(qty) || 1);
-  return (DURASI[durasi].hours * q) / 24;
+  return ((DURASI[durasi] || DURASI['24h']).hours * q) / 24;
 };
 
 /**
@@ -24,7 +24,7 @@ export const hariPakai = (durasi = '24h', qty = 1) => {
  */
 export function hitungBiaya({ tarif = 0, total = 0, mode = 'tarif', durasi = '24h', qty = 1, layanan = 'lepas_kunci', driverFee = 0, dp = 0 }) {
   const q = Math.max(1, Math.floor(qty) || 1);
-  const hours = DURASI[durasi].hours * q;
+  const hours = (DURASI[durasi] || DURASI['24h']).hours * q;
   const hari = hours / 24;
   const sopir = layanan === 'dengan_sopir' ? driverFee * Math.max(1, Math.ceil(hours / 24)) : 0;
   let rate, tot;

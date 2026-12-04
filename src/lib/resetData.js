@@ -26,7 +26,11 @@ export async function simpanPin(pin) {
   if (!pinValid(pin)) throw new Error(`PIN harus ${PIN_MIN}–${PIN_MAX} angka.`);
   const salt = garam();
   const hash = await sha256(`${salt}:${pin}`);
-  await setDoc(REF(), { salt, hash, pin_updated_at: Timestamp.now() }, { merge: true });
+  if (typeof navigator !== 'undefined' && !navigator.onLine) throw new Error('Menyimpan PIN butuh internet. Sambungkan dulu lalu coba lagi.');
+  await Promise.race([
+    setDoc(REF(), { salt, hash, pin_updated_at: Timestamp.now() }, { merge: true }),
+    new Promise((_, no) => setTimeout(() => no(new Error('Koneksi lambat, PIN belum tersimpan. Coba lagi.')), 10000)),
+  ]);
 }
 
 export async function cekPin(pin) {

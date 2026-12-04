@@ -24,8 +24,8 @@ function Detail() {
   const [note, setNote] = useState('');
   const [extras, setExtras] = useState(null); // null = belum diubah
 
-  useEffect(() => onSnapshot(doc(db, 'bookings', id),
-    (s) => (s.exists() ? setB({ id: s.id, ...s.data() }) : setHilang(true)), () => setHilang(true)), [id]);
+  useEffect(() => { if (!id) { setHilang(true); return undefined; } return onSnapshot(doc(db, 'bookings', id),
+    (s) => (s.exists() ? setB({ id: s.id, ...s.data() }) : setHilang(true)), () => setHilang(true)); }, [id]);
 
   if (hilang) return <main className="px-4 pt-10 text-ink/60">Pesanan tidak ditemukan.</main>;
   if (!b) return <main className="px-4 pt-10 text-ink/60">Memuat…</main>;

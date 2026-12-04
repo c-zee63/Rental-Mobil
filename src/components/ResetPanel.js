@@ -19,6 +19,7 @@ const nf = (n) => n.toLocaleString('id-ID');
 export default function ResetPanel() {
   const [sec, setSec] = useState(undefined); // undefined = memuat, null = belum ada PIN
   const [mode, setMode] = useState(null); // null | 'reset' | 'ubah' | 'lupa'
+  const [sibuk, setSibuk] = useState(false); // true saat penghapusan berjalan: pop-up tidak boleh ditutup
   const muat = async () => setSec(await bacaKeamanan());
   useEffect(() => { muat(); }, []);
 
@@ -49,8 +50,8 @@ export default function ResetPanel() {
         </div>
       )}
 
-      <Sheet open={mode === 'reset'} onClose={tutup} title="Reset data latihan">
-        {mode === 'reset' && <ResetForm onTutup={tutup} />}
+      <Sheet open={mode === 'reset'} onClose={() => { if (!sibuk) tutup(); }} title="Reset data latihan">
+        {mode === 'reset' && <ResetForm onTutup={tutup} onBusy={setSibuk} />}
       </Sheet>
       <Sheet open={mode === 'ubah'} onClose={tutup} title="Ubah PIN">
         {mode === 'ubah' && <UbahPin onSelesai={tutup} />}
@@ -139,7 +140,7 @@ function LupaPin({ onSelesai }) {
   );
 }
 
-function ResetForm({ onTutup }) {
+function ResetForm({ onTutup, onBusy }) {
   const [scope, setScope] = useState(null);
   const [pin, setPin] = useState('');
   const [ketik, setKetik] = useState('');
@@ -156,6 +157,7 @@ function ResetForm({ onTutup }) {
     return () => { hidup = false; };
   }, []);
 
+  useEffect(() => { onBusy(busy); return () => onBusy(false); }, [busy]); // eslint-disable-line react-hooks/exhaustive-deps
   const terkunci = kunci > Date.now();
   const siap = scope && pinValid(pin) && ketik.trim().toUpperCase() === 'HAPUS' && !busy && !terkunci;
 
@@ -164,10 +166,11 @@ function ResetForm({ onTutup }) {
     try {
       if (!(await cekPin(pin))) {
         gagal.current += 1;
-        if (gagal.current >= 5) { setKunci(Date.now() + 30000); gagal.current = 0; setErr('PIN salah 5 kali. Coba lagi dalam 30 detik.'); }
+        if (gagal.current >= 5) { setKunci(Date.now() + 30000); setTimeout(() => setKunci(0), 30000); gagal.current = 0; setErr('PIN salah 5 kali. Coba lagi dalam 30 detik.'); }
         else setErr(`PIN salah. Sisa percobaan: ${5 - gagal.current}.`);
         return;
       }
+      gagal.current = 0;
       const terbaru = await ambilCakupan(); // baca ulang tepat sebelum menghapus
       await resetRiwayat(terbaru, (a, b) => setProg([a, b]));
       setHasil({ pesanan: terbaru.bookings.length, serah: terbaru.handovers.length, biaya: terbaru.expenses.length, nota: terbaru.notaRefs.length, unit: terbaru.unitDisewa.length });
