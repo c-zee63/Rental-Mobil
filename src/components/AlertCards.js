@@ -29,6 +29,7 @@ export default function AlertCards({ vehicles }) {
   return (
     <section aria-label="Perlu perhatian" className="space-y-2">
       <h2 className="font-display font-bold text-lg">Perlu perhatian</h2>
+      <div className="space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-3">
       {alerts.map((a) => {
         const lewat = a.type === 'speed' ? true : a.type === 'oil' ? a.sisa <= 0 : a.h < 0;
         const Icon = a.type === 'speed' ? Gauge : a.type === 'oil' ? Wrench : FileWarning;
@@ -49,6 +50,7 @@ export default function AlertCards({ vehicles }) {
           </Link>
         );
       })}
+      </div>
     </section>
   );
 }

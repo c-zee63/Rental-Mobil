@@ -62,7 +62,7 @@ function Detail() {
   }
 
   return (
-    <main className="px-4 pt-6 space-y-4">
+    <main className="px-4 lg:px-8 pt-6 lg:pt-8 space-y-4 lg:max-w-3xl lg:mx-auto">
       <div>
         <h1 className="font-display text-2xl font-bold">{b.customer_name}</h1>
         <p className="text-sm text-ink/70 mt-1">{b.booking_code} · <b>{LABEL[b.status]}</b>{!batal && (sisa === 0 ? ' · Lunas' : ' · Belum lunas')}</p>

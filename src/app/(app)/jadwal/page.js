@@ -48,8 +48,8 @@ export default function JadwalPage() {
   }
 
   return (
-    <main className="pt-6 space-y-3">
-      <div className="px-4 flex items-center justify-between">
+    <main className="pt-6 lg:pt-8 space-y-3">
+      <div className="px-4 lg:px-8 flex items-center justify-between">
         <h1 className="font-display text-2xl font-bold">Jadwal</h1>
         <div className="flex items-center gap-1">
           <button aria-label="Mundur 7 hari" onClick={() => setFrom(addDays(from, -7))} className="w-10 h-10 grid place-items-center rounded-full bg-white border border-line"><ChevronLeft size={18} /></button>
@@ -58,14 +58,14 @@ export default function JadwalPage() {
         </div>
       </div>
 
-      <div className="px-4 flex gap-4 text-xs font-medium">
+      <div className="px-4 lg:px-8 flex gap-4 text-xs font-medium">
         <span className="flex items-center gap-1.5"><i className="w-3 h-3 rounded bg-white border border-line" />Available</span>
         {['booked', 'on_rent'].map((k) => <span key={k} className="flex items-center gap-1.5"><i className={`w-3 h-3 rounded ${WARNA[k]}`} />{LABEL[k]}</span>)}
         <span className="flex items-center gap-1.5"><i className="w-3 h-3 rounded bg-ink/20" />Selesai</span>
       </div>
 
       <div className="overflow-x-auto">
-        <div className="grid text-xs min-w-max" style={{ gridTemplateColumns: `104px repeat(${DAYS}, 44px)` }}>
+        <div className="grid text-xs min-w-max lg:min-w-full grid-cols-[104px_repeat(14,44px)] lg:grid-cols-[120px_repeat(14,minmax(44px,1fr))]">
           <div className="sticky left-0 z-20 bg-mist h-12" />
           {days.map((d) => (
             <div key={d} className={`h-12 grid place-items-center leading-tight ${d.getTime() === today ? 'bg-petrol text-white rounded-t-lg' : ''}`}>
@@ -78,7 +78,7 @@ export default function JadwalPage() {
           ))}
         </div>
       </div>
-      {!vehicles.length && <p className="px-4 text-sm text-ink/60">Belum ada unit. Tambahkan di menu Armada.</p>}
+      {!vehicles.length && <p className="px-4 lg:px-8 text-sm text-ink/60">Belum ada unit. Tambahkan di menu Armada.</p>}
 
       <Sheet open={!!sel} onClose={() => setSel(null)} title={sel?.vehicle_plate || ''}>
         {sel && (

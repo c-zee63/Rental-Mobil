@@ -75,7 +75,7 @@ function Form() {
   }
 
   return (
-    <main className="px-4 pt-6 space-y-4">
+    <main className="px-4 lg:px-8 pt-6 lg:pt-8 space-y-4 lg:max-w-3xl lg:mx-auto">
       <h1 className="font-display text-2xl font-bold">Ubah pesanan</h1>
       <p className="text-sm text-ink/70">{b.customer_name} · {b.booking_code}</p>
       <Section title="Unit dan jadwal">

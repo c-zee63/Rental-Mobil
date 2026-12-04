@@ -121,7 +121,7 @@ function Form() {
 
   if (done) {
     return (
-      <main className="px-4 pt-10 space-y-5 text-center">
+      <main className="px-4 pt-10 space-y-5 text-center lg:max-w-xl lg:mx-auto">
         <CheckCircle2 size={56} className="text-petrol mx-auto" />
         <div>
           <h1 className="font-display text-2xl font-bold">Pesanan tersimpan</h1>
@@ -137,7 +137,7 @@ function Form() {
   }
 
   return (
-    <main className="px-4 pt-6 space-y-4">
+    <main className="px-4 lg:px-8 pt-6 lg:pt-8 space-y-4 lg:max-w-3xl lg:mx-auto">
       <h1 className="font-display text-2xl font-bold">Pesanan baru</h1>
 
       <Section title="Pelanggan">

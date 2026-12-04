@@ -86,7 +86,7 @@ function Form() {
 
   if (done) {
     return (
-      <main className="px-4 pt-10 space-y-5 text-center">
+      <main className="px-4 pt-10 space-y-5 text-center lg:max-w-xl lg:mx-auto">
         <CheckCircle2 size={56} className="text-petrol mx-auto" />
         <h1 className="font-display text-2xl font-bold">{type === 'checkout' ? 'Unit diserahkan' : 'Unit diterima kembali'}</h1>
         {type === 'checkin' && (
@@ -102,7 +102,7 @@ function Form() {
   if (!b) return <main className="px-4 pt-10 text-ink/60">{error || 'Memuat…'}</main>;
 
   return (
-    <main className="px-4 pt-6 space-y-4">
+    <main className="px-4 lg:px-8 pt-6 lg:pt-8 space-y-4 lg:max-w-3xl lg:mx-auto">
       <div>
         <h1 className="font-display text-2xl font-bold">{type === 'checkout' ? 'Serah terima unit' : 'Terima unit kembali'}</h1>
         <p className="text-ink/70 text-sm mt-1">{b.vehicle_plate} · {b.customer_name} · {b.booking_code}</p>

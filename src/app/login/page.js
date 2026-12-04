@@ -40,16 +40,16 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-mist">
+    <main className="min-h-dvh bg-mist lg:grid lg:grid-cols-2 lg:items-center">
       {/* Banner atas: foto promosi Rental Irigasi Kampal, memudar ke warna latar */}
-      <div className="relative">
+      <div className="relative lg:h-dvh">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/login-bg.webp" alt="Rental Mobil Irigasi Kampal" fetchPriority="high"
-          className="block w-full aspect-[3/2] max-h-[45dvh] object-cover object-center" />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-mist to-transparent" />
+          className="block w-full aspect-[3/2] max-h-[45dvh] object-cover object-center lg:h-dvh lg:max-h-none lg:aspect-auto" />
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-mist to-transparent lg:hidden" />
       </div>
 
-      <div className="relative -mt-6 px-6 pb-10 max-w-sm mx-auto">
+      <div className="relative -mt-6 lg:mt-0 px-6 pb-10 lg:pb-0 max-w-sm lg:max-w-md mx-auto w-full">
       <h1 className="font-display text-3xl font-bold leading-tight">Masuk ke armada Anda</h1>
       <p className="text-ink/70 mt-2 mb-8">Kelola jadwal, serah terima, dan laporan dari satu tempat.</p>
 

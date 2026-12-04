@@ -20,7 +20,7 @@ export default function HelpGuide() {
   return (
     <>
       <button onClick={() => setOpen(true)} aria-label="Panduan penggunaan"
-        className="fixed right-3 bottom-24 z-[900] w-11 h-11 rounded-full bg-petrol text-white grid place-items-center shadow-lg">
+        className="fixed right-3 bottom-24 lg:right-6 lg:bottom-6 z-[900] w-11 h-11 rounded-full bg-petrol text-white grid place-items-center shadow-lg">
         <HelpCircle size={24} />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title="Panduan penggunaan">
@@ -122,7 +122,13 @@ export default function HelpGuide() {
             <p>Semua pengguna punya akses penuh ke data. Tambahkan hanya orang yang dipercaya, dan biarkan pilihan “Enable create (sign-up)” di Authentication → Settings tetap mati.</p>
           </Bab>
 
-          <Bab judul="15. Masalah yang sering muncul">
+          <Bab judul="15. Reset data latihan (mulai pemakaian sungguhan)">
+            <p>Setelah selesai berlatih, buka <b>Pengaturan</b>, geser ke bagian bawah, lalu ke <b>Mulai pemakaian sungguhan</b>. Pertama kali, buat PIN (4–8 angka). Setelah itu tekan <b>Reset data latihan</b>.</p>
+            <p>Yang dihapus: semua pesanan, serah terima, catatan biaya, dan foto nota. Yang tetap aman: <b>pelanggan (termasuk foto KTP dan SIM)</b>, unit armada, dan pengaturan usaha. Unit yang masih berstatus Disewa dikembalikan ke Tersedia.</p>
+            <p>Anjuran: unduh cadangan dulu (tersedia di jendela reset). Perlu internet. Lupa PIN? Tekan <b>Lupa PIN?</b> lalu masukkan kata sandi akun login.</p>
+          </Bab>
+
+          <Bab judul="16. Masalah yang sering muncul">
             <p><b>“Bentrok”</b>: unit sudah dipesan di jam itu, pilih unit atau jam lain. <b>Peta kosong</b>: unit belum punya koordinat. <b>PDF tidak masuk WhatsApp</b>: gunakan menu Bagikan, atau lampirkan PDF yang terunduh secara manual. <b>Uji koneksi GPS gagal</b>: periksa https, CORS, dan autentikasi.</p>
           </Bab>
         </div>

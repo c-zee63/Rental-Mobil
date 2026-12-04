@@ -7,6 +7,7 @@ import { writeSafe } from '@/lib/images';
 import { useBusiness } from '@/context/BusinessContext';
 import { Alert, Field, Section, btnPrimary, inputCls } from '@/components/ui';
 import PrinterSettings from '@/components/PrinterSettings';
+import ResetPanel from '@/components/ResetPanel';
 
 // Logo diperkecil (maks 300px) dan diberi latar putih agar aman dipakai di PDF
 function muatLogo(file) {
@@ -81,7 +82,7 @@ export default function PengaturanPage() {
   }
 
   return (
-    <main className="px-4 pt-6 space-y-4">
+    <main className="px-4 lg:px-8 pt-6 lg:pt-8 space-y-4 lg:max-w-3xl lg:mx-auto">
       <h1 className="font-display text-2xl font-bold">Pengaturan usaha</h1>
       <p className="text-sm text-ink/70">Data ini tampil di kop PDF invoice dan pesan WhatsApp.</p>
 
@@ -165,6 +166,8 @@ export default function PengaturanPage() {
       <button onClick={simpan} disabled={busy} className={`${btnPrimary} w-full`}>{busy ? 'Menyimpan…' : 'Simpan pengaturan'}</button>
 
       <PrinterSettings />
+
+      <ResetPanel />
     </main>
   );
 }

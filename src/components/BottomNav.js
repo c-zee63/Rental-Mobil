@@ -14,7 +14,7 @@ const ITEMS = [
 export default function BottomNav() {
   const path = usePathname();
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-[1000] bg-white border-t border-line pb-[env(safe-area-inset-bottom)]">
+    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-[1000] bg-white border-t border-line pb-[env(safe-area-inset-bottom)]">
       <ul className="grid grid-cols-5 max-w-lg mx-auto">
         {ITEMS.map(({ href, label, Icon, primary }) => {
           const active = href === '/' ? path === '/' : path.startsWith(href);

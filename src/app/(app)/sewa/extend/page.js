@@ -57,7 +57,7 @@ function Form() {
   if (!b) return <main className="px-4 pt-10 text-ink/60">{error || 'Memuat…'}</main>;
   if (done) {
     return (
-      <main className="px-4 pt-10 space-y-4 text-center">
+      <main className="px-4 pt-10 space-y-4 text-center lg:max-w-xl lg:mx-auto">
         <h1 className="font-display text-2xl font-bold">Sewa diperpanjang</h1>
         <p className="text-ink/70">Selesai baru: {tglJam(done.end_datetime)}</p>
         <KirimInvoice booking={done} jenis="perpanjang" className={btnPrimary} label="Kirim invoice PDF via WhatsApp" />
@@ -66,7 +66,7 @@ function Form() {
     );
   }
   return (
-    <main className="px-4 pt-6 space-y-4">
+    <main className="px-4 lg:px-8 pt-6 lg:pt-8 space-y-4 lg:max-w-3xl lg:mx-auto">
       <h1 className="font-display text-2xl font-bold">Perpanjang sewa</h1>
       <p className="text-sm text-ink/70">{b.vehicle_plate} · {b.customer_name} · selesai {tglJam(b.end_datetime)}</p>
       <Section title="Tambah durasi">

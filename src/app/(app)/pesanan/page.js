@@ -34,16 +34,16 @@ export default function PesananPage() {
   const piutang = rows.filter((b) => b.status !== 'cancelled').reduce((t, b) => t + sisaTagihan(b), 0);
 
   return (
-    <main className="px-4 pt-6 space-y-4">
+    <main className="px-4 lg:px-8 pt-6 lg:pt-8 space-y-4">
       <h1 className="font-display text-2xl font-bold">Semua pesanan</h1>
-      <div className="relative">
+      <div className="relative lg:max-w-md">
         <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/40" />
         <input className={`${inputCls} pl-11`} placeholder="Cari nama, plat, atau kode" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <Chips options={FILTER} value={f} onChange={setF} />
       <p className="text-sm text-ink/70">Belum tertagih (dari {rows.length} pesanan dimuat): <b className={piutang ? 'text-signal' : ''}>{rupiah(piutang)}</b></p>
 
-      <ul className="space-y-2">
+      <ul className="space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-3">
         {list.map((b) => {
           const [lbl, cls] = STATUS[b.status] || ['-', ''];
           const sisa = sisaTagihan(b);

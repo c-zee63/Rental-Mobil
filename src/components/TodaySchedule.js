@@ -61,11 +61,11 @@ export default function TodaySchedule({ bookings }) {
     .sort((a, b) => toDate(a.end_datetime) - toDate(b.end_datetime));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
       <Group title="Mobil keluar" items={keluar} mode="out" empty="Belum ada unit yang harus diserahkan hari ini." />
       <Group title="Mobil kembali" items={kembali} mode="in" empty="Tidak ada unit yang jatuh tempo hari ini." />
       {!keluar.length && !kembali.length && (
-        <Link href="/sewa" className="flex items-center justify-center gap-2 h-12 rounded-xl border border-petrol text-petrol font-semibold">
+        <Link href="/sewa" className="lg:col-span-2 flex items-center justify-center gap-2 h-12 rounded-xl border border-petrol text-petrol font-semibold">
           <CalendarPlus size={18} /> Buat pesanan baru
         </Link>
       )}

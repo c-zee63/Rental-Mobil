@@ -63,7 +63,7 @@ export default function MapGpsView({ vehicles = [], bookings = [], focusId }) {
         {tanpaLokasi > 0 && <span className="text-ink/60">· {tanpaLokasi} unit belum punya koordinat</span>}
       </div>
 
-      <div className="h-[60dvh] rounded-2xl overflow-hidden border border-line">
+      <div className="h-[60dvh] lg:h-[70dvh] rounded-2xl overflow-hidden border border-line">
         <MapContainer center={DEFAULT_CENTER} zoom={12} scrollWheelZoom className="h-full w-full">
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

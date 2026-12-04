@@ -24,16 +24,16 @@ export default function PelangganPage() {
   }, [rows, q]);
 
   return (
-    <main className="px-4 pt-6 space-y-4">
+    <main className="px-4 lg:px-8 pt-6 lg:pt-8 space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl font-bold">Pelanggan</h1>
         <button onClick={() => setSheet({ open: true, customer: null })} className="h-10 px-4 rounded-full bg-petrol text-white text-sm font-semibold flex items-center gap-1.5"><Plus size={16} /> Pelanggan</button>
       </div>
-      <div className="relative">
+      <div className="relative lg:max-w-md">
         <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/40" />
         <input className={`${inputCls} pl-11`} placeholder="Cari nama, NIK, atau No. HP" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      <ul className="space-y-2">
+      <ul className="space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-3">
         {list.map((c) => (
           <li key={c.id}>
             <button onClick={() => setSheet({ open: true, customer: c })} className="w-full text-left bg-white border border-line rounded-xl p-3 active:bg-mist">

@@ -52,8 +52,8 @@ export function Sheet({ open, onClose, title, children }) {
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[1100] bg-black/40 flex items-end" onClick={onClose}>
-      <div className="bg-mist w-full max-w-lg mx-auto rounded-t-3xl max-h-[88dvh] overflow-y-auto p-4 pb-8" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[1100] bg-black/40 flex items-end lg:items-center lg:justify-center lg:p-6" onClick={onClose}>
+      <div className="bg-mist w-full max-w-lg lg:max-w-xl mx-auto rounded-t-3xl lg:rounded-3xl max-h-[88dvh] overflow-y-auto p-4 pb-8 lg:p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-display text-xl font-bold">{title}</h2>
           <button onClick={onClose} aria-label="Tutup" className="w-9 h-9 grid place-items-center rounded-full bg-white border border-line"><X size={18} /></button>

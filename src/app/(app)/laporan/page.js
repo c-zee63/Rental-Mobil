@@ -61,7 +61,7 @@ export default function LaporanPage() {
   const detailBiaya = detail?.tipe === 'biaya' ? expenses.find((x) => x.id === detail.id) : null;
 
   return (
-    <main className="px-4 pt-6 space-y-4">
+    <main className="px-4 lg:px-8 pt-6 lg:pt-8 space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl font-bold">Laporan</h1>
         <div className="flex items-center gap-2">
@@ -82,6 +82,7 @@ export default function LaporanPage() {
         <p className="text-sm opacity-80">Belum tertagih (piutang): {rupiah(piutang)}</p>
       </section>
 
+      <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
       <section className="space-y-2">
         <h2 className="font-display font-bold text-lg">Per unit</h2>
         {rows.map(({ v, pendapatan, biaya, n }) => {
@@ -116,6 +117,7 @@ export default function LaporanPage() {
         ))}
         {!expenses.length && <p className="text-sm text-ink/60">Belum ada biaya pada periode ini.</p>}
       </section>
+      </div>
 
       <Sheet open={!!detailUnit || !!detailBiaya} onClose={() => setDetail(null)} title={detailBiaya ? 'Detail biaya' : detailUnit ? `${detailUnit.plate_number} · ${detailUnit.brand_model}` : ''}>
         {detailBiaya && (

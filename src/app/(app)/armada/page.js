@@ -150,7 +150,7 @@ function Content() {
   const [edit, setEdit] = useState({ open: false, vehicle: null });
 
   return (
-    <main className="px-4 pt-6 space-y-4">
+    <main className="px-4 lg:px-8 pt-6 lg:pt-8 space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl font-bold">Armada</h1>
         <button onClick={() => setEdit({ open: true, vehicle: null })} className="h-10 px-4 rounded-full bg-petrol text-white text-sm font-semibold flex items-center gap-1.5"><Plus size={16} /> Unit</button>
@@ -160,7 +160,7 @@ function Content() {
       {tab === 'peta' ? (
         <MapGpsView vehicles={live} bookings={bookings} focusId={focusId} />
       ) : (
-        <ul className="space-y-2">
+        <ul className="space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-3">
           {vehicles.map((v) => {
             const sisa = v.next_service_odometer ? v.next_service_odometer - (v.current_odometer || 0) : null;
             return (
@@ -183,7 +183,7 @@ function Content() {
               </li>
             );
           })}
-          {!vehicles.length && <p className="text-sm text-ink/60">Belum ada unit. Tekan “+ Unit” untuk menambah.</p>}
+          {!vehicles.length && <p className="lg:col-span-full text-sm text-ink/60">Belum ada unit. Tekan “+ Unit” untuk menambah.</p>}
         </ul>
       )}
       <VehicleSheet key={edit.vehicle?.id || 'new'} open={edit.open} vehicle={edit.vehicle} onClose={() => setEdit({ open: false, vehicle: null })} />

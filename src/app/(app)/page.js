@@ -17,7 +17,7 @@ export default function BerandaPage() {
   const tersedia = vehicles.filter((v) => v.status === 'available').length;
 
   return (
-    <main className="px-4 pt-6 space-y-6">
+    <main className="px-4 lg:px-8 pt-6 lg:pt-8 space-y-6">
       <header className="flex items-start justify-between">
         <div>
           <p className="text-sm text-ink/60">{tanggalPanjang()}</p>
@@ -26,14 +26,14 @@ export default function BerandaPage() {
             {ready ? `${onRent} unit di jalan, ${tersedia} siap sewa` : 'Memuat armada…'}
           </h1>
         </div>
-        <div className="flex gap-2 shrink-0">
+        <div className="flex gap-2 shrink-0 lg:hidden">
           <button onClick={logout} aria-label="Keluar" className="w-10 h-10 grid place-items-center rounded-full bg-white border border-line">
             <LogOut size={18} />
           </button>
         </div>
       </header>
 
-      <nav aria-label="Pintasan" className="grid grid-cols-3 gap-2">
+      <nav aria-label="Pintasan" className="grid grid-cols-3 gap-2 lg:hidden">
         {[['/pesanan', 'Pesanan', ClipboardList], ['/pelanggan', 'Pelanggan', Users], ['/pengaturan', 'Pengaturan', Settings]].map(([h, l, Icon]) => (
           <Link key={h} href={h} className="bg-white border border-line rounded-xl h-14 flex items-center justify-center gap-2 text-sm font-semibold"><Icon size={18} className="text-petrol" />{l}</Link>
         ))}
